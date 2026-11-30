@@ -295,3 +295,9 @@ trains an RL policy, including the first time it does.
   Unitree R1 walk brain at `PoRobotTrain/logs/unite/r1_walk_*/policy.onnx`.
 - **Legacy brains are grandfathered.** Shipped non-UNITE brains keep running and are not migrated. New training runs,
   including retrains of those brains, use UNITE.
+- **Direction: this repo moves onto UNITE too.** Owner direction (2026-11-30): every Po RL repo ends up on UNITE.
+  This repo trains with Unity ML-Agents, which cannot export a UNITE brain (`RULES.md` section 5, "If this repo
+  trains with Unity ML-Agents"), so its path is to become a consumer: load UNITE brains through a contract-driven
+  Sentis loader, and get this game's new brains from a MuJoCo trainer on a UNITE creature instead of ML-Agents. Until
+  then, everything ML-Agents produces here is legacy. `/global/queue` on PoPunkouterSoftware tags every training
+  job UNITE or legacy; the goal is no legacy jobs left.
