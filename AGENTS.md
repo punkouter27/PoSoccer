@@ -1,5 +1,7 @@
 # AGENTS.md — PoSoccer
 
+For UNITE model and brain work, follow the shared guidance in `../PoPunkouterSoftware/docs/unite/docs/AGENTS-SECTION.md`.
+
 Read this file first. It has three sections: **1. Coding standard** (the Po Game Standard this repo
 follows, then the notes specific to PoSoccer), **2. Concurrent work** and **3. Verify the repo** (exact
 commands). Long-form project notes (architecture, landmines, commands) are in
@@ -280,9 +282,8 @@ not pass `-force-d3d11`; use the PlayMode row above for a full run.
 
 ## Reinforcement-learning training must use UNITE
 
-Owner rule (2026-11-29), for every Po app. Any new RL training in this repo, for any creature or robot, uses the UNITE
-framework at `../PoPunkouterSoftware/docs/unite`. Read its `RULES.md` before training. This applies whenever this repo
-trains an RL policy, including the first time it does.
+Owner rule: new portable RL behaviors use UNITE. Read `../PoPunkouterSoftware/docs/unite/RULES.md` before
+UNITE training or integration. This Unity ML-Agents repo is a consumer, not a conforming UNITE trainer.
 
 - **Train against the creature's contract.** Use `docs/unite/creatures/<creature>/contract.json`, which fixes the
   131-observation / 28-action role-ordered interface and the contract physics, and use the real-Earth envelope in
@@ -293,8 +294,8 @@ trains an RL policy, including the first time it does.
   own code; repos share no code.
 - **Load portable brains unchanged.** A brain trained elsewhere is not retrained or re-exported here. One example is the
   Unitree R1 walk brain at `PoRobotTrain/logs/unite/r1_walk_*/policy.onnx`.
-- **Legacy brains are grandfathered.** Shipped non-UNITE brains keep running and are not migrated. New training runs,
-  including retrains of those brains, use UNITE.
+- **Legacy brains are grandfathered.** Shipped non-UNITE brains keep running and remain legacy; replacement portable
+  brains must be trained using UNITE, not produced by this repo's ML-Agents exporter.
 - **Direction: this repo moves onto UNITE too.** Owner direction (2026-11-30): every Po RL repo ends up on UNITE.
   This repo trains with Unity ML-Agents, which cannot export a UNITE brain (`RULES.md` section 5, "If this repo
   trains with Unity ML-Agents"), so its path is to become a consumer: load UNITE brains through a contract-driven
