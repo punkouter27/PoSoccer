@@ -1,6 +1,6 @@
 """A guest creature on this app's pitch: the Unitree R1 driven by an UNCHANGED portable UNITE brain.
 
-    uv run --no-project --python 3.12 --with mujoco==4.0.0 --with onnxruntime --with onnx --with numpy \\
+    uv run --no-project --python 3.12 --with mujoco==4.1.0 --with onnxruntime --with onnx --with numpy \\
         python scripts/r1_guest.py --policy <...>/policy.onnx [--seconds 30] [--replay trace.npz] [--json out.json]
 
 PoSoccer itself is a Unity ML-Agents game on a 2D Physics2D pitch (AGENTS.md "PoSoccer override"): it has no MJCF
