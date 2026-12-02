@@ -1,7 +1,7 @@
 """A guest creature on this app's pitch: the Unitree R1 driven by an UNCHANGED portable UNITE brain.
 
-    uv run --no-project --python 3.12 --with mujoco==4.0.0 --with onnxruntime --with onnx --with numpy \\
-        python scripts/r1_guest.py --policy <...>/policy.onnx [--seconds 30] [--replay trace.npz] [--json out.json]
+    uv run --no-project --python 3.12 --with mujoco==4.1.0 --with numpy==2.5.5 --with onnxruntime==1.32.0 \\
+        --with onnx==1.23.2 python scripts/r1_guest.py --policy <...>/policy.onnx [--seconds 30] [--replay trace.npz] [--json out.json]
 
 PoSoccer itself is a Unity ML-Agents game on a 2D Physics2D pitch (AGENTS.md "PoSoccer override"): it has no MJCF
 and no Python simulator, and UNITE RULES.md section 5 makes it a consumer only. So this module builds a minimal
@@ -18,8 +18,10 @@ number (slots, scales, mask, defaults, action scales, soft limits, physics optio
 The 131/28 role interface (RoleObs / RoleActionMap) is implemented here, self-contained: this repo has no other
 one. ``--golden`` proves it against the creature's ``golden_role_obs.npz`` to 1e-5.
 
-R14: the loader refuses a brain whose sidecar hashes (interface, morphology, physics, policy) differ from the
-contract it would drive, before any physics runs. There is no override. ``--replay`` still compares the 131
+Targets UNITE contract v3 on MuJoCo 4.1.0 (R17/R46). R14: the loader refuses a brain whose sidecar contract
+major, MuJoCo or hashes (interface, morphology, physics, policy) differ from the contract it would drive, before
+any physics runs. There is no override; a refusal is recorded in ``--json`` and the host scene still compiles
+and is asserted. ``--replay`` still compares the 131
 observations (no brain needed); the 28 actions are compared only for a brain the contract accepts.
 
 Scenario (same as the other apps): stand at command 0 for ``--seconds`` with a base-velocity kick every 5 s.
@@ -63,6 +65,8 @@ ROLE_SLOTS = (
     "role_mask",
     "morphology_onehot",
 )
+CONTRACT_MAJOR = 3  # UNITE contract major this runtime implements (R46)
+MUJOCO_PIN = "4.1.0"  # the MuJoCo the v3 contract pins (R17)
 GAIT_PERIOD_S = 0.8  # default; the sidecar's gait_period_s wins when present
 MOVING_COMMAND_THRESHOLD = 0.1
 PUSHES = ((0.0, 0.5), (0.5, 0.0), (0.0, -0.5), (-0.5, 0.0))
@@ -86,7 +90,21 @@ def load_contract() -> dict:
     p = CREATURE_DIR / "contract.json"
     if not p.is_file():
         raise SystemExit(f"no UNITE contract for {CREATURE} at {p}; stop and report (R28)")
-    return json.loads(p.read_text(encoding="utf-8"))
+    c = json.loads(p.read_text(encoding="utf-8"))
+    major = int(c.get("contract_version", 1))
+    if major != CONTRACT_MAJOR:
+        raise SystemExit(
+            f"contract is UNITE v{major}, this runtime implements v{CONTRACT_MAJOR}; stop and report (R46)"
+        )
+    if c["physics"]["mujoco"] != MUJOCO_PIN:
+        raise SystemExit(f"contract pins mujoco {c['physics']['mujoco']}, this runtime {MUJOCO_PIN} (R17)")
+    return c
+
+
+def check_mujoco(version: str, contract: dict) -> None:
+    """R17: one MuJoCo per contract; a different one is a different contract."""
+    if version != contract["physics"]["mujoco"]:
+        raise SystemExit(f"mujoco {version} is installed but the contract pins {contract['physics']['mujoco']} (R17)")
 
 
 # ------------------------------------------------------------------------------------------------ role interface
@@ -258,6 +276,12 @@ def sidecar_check(policy: pathlib.Path, n_io: tuple[int, int], contract: dict) -
         problems.append(f"onnx io {n_io[0]}->{n_io[1]} is not the role interface {want_io[0]}->{want_io[1]}")
     if (int(sc.get("n_obs", -1)), int(sc.get("n_action", -1))) != want_io:
         problems.append(f"sidecar io {sc.get('n_obs')}->{sc.get('n_action')} != contract {want_io}")
+    # R46: compatible only within one major; a sidecar without contract_version predates R46 and is v1.
+    major, want_major = int(sc.get("contract_version", 1)), int(contract["contract_version"])
+    if major != want_major:
+        problems.append(f"brain is UNITE v{major} but the contract is v{want_major} (R46)")
+    if sc.get("mujoco") != contract["physics"]["mujoco"]:
+        problems.append(f"brain mujoco {sc.get('mujoco')} != contract {contract['physics']['mujoco']} (R17)")
     keys = ("interface_sha256",) if foreign else ("interface_sha256", "morphology_sha256", "physics_sha256")
     for k in keys:
         if sc.get(k) != contract["hashes"][k]:
@@ -369,18 +393,25 @@ def assert_physics(m, contract: dict) -> dict:
 # ------------------------------------------------------------------------------------------------ run / replay
 
 
+def compile_host(c: dict, pitch: dict):
+    """The host MJCF (pitch + ball + creature) compiled, with the contract physics asserted (R15)."""
+    import mujoco
+
+    with tempfile.TemporaryDirectory() as td:
+        xml = pathlib.Path(td) / "host.xml"
+        xml.write_text(host_xml(c, pitch), encoding="utf-8")
+        m = mujoco.MjModel.from_xml_path(str(xml))
+    return m, assert_physics(m, c)
+
+
 def run(policy: pathlib.Path, seconds: float) -> dict:
     import mujoco
 
     pitch = pitch_surface()
     c = load_contract()
-    with tempfile.TemporaryDirectory() as td:
-        nn = Onnx(policy)
-        sc = sidecar_check(policy, nn.io, c)  # R14: refuses before any physics runs
-        xml = pathlib.Path(td) / "host.xml"
-        xml.write_text(host_xml(c, pitch), encoding="utf-8")
-        m = mujoco.MjModel.from_xml_path(str(xml))
-    option = assert_physics(m, c)
+    nn = Onnx(policy)
+    sc = sidecar_check(policy, nn.io, c)  # R14: refuses before any physics runs
+    m, option = compile_host(c, pitch)
     d = mujoco.MjData(m)
     mujoco.mj_resetDataKeyframe(m, d, 0)
     mujoco.mj_forward(m, d)
@@ -443,6 +474,7 @@ def run(policy: pathlib.Path, seconds: float) -> dict:
         "runtime": "scripts/r1_guest.py (self-contained RoleObs, RoleActionMap, sidecar_check) + mujoco + onnxruntime CPU",
         "mujoco": mujoco.__version__,
         "contract_mujoco": c["physics"]["mujoco"],
+        "contract_version": int(c["contract_version"]),
         "contract_hashes_16": {k: v[:16] for k, v in c["hashes"].items() if k.endswith("sha256")},
         "scene": (
             "minimal MuJoCo host: PoSoccer has no MJCF (Unity ML-Agents, 2D Physics2D pitch); floor = the pitch "
@@ -546,15 +578,27 @@ def main() -> int:
     ap.add_argument("--replay", type=pathlib.Path, help="trace.npz recorded by another app")
     ap.add_argument("--json", type=pathlib.Path)
     a = ap.parse_args()
+    import mujoco
+
     policy = a.policy.resolve()
+    check_mujoco(mujoco.__version__, load_contract())
     res: dict = {"app": "PoSoccer", "golden_role_obs": golden()}
     try:
         res.update(run(policy, a.seconds))
     except ContractMismatch as exc:
         c = load_contract()
+        m, option = compile_host(c, pitch_surface())  # the host still compiles and holds the contract physics
+        sc_path = policy.with_suffix(".json")
+        sc = json.loads(sc_path.read_text(encoding="utf-8")) if sc_path.is_file() else {}
         res.update(
             {
                 "refused": f"R14 {exc}",
+                "mujoco": mujoco.__version__,
+                "contract_mujoco": c["physics"]["mujoco"],
+                "contract_version": int(c["contract_version"]),
+                "sidecar_contract_version": int(sc.get("contract_version", 1)) if sc else None,
+                "sidecar_mujoco": sc.get("mujoco"),
+                "scene_compiled": {"nq": int(m.nq), "nbody": int(m.nbody), "physics_option_asserted": option},
                 "policy": str(policy),
                 "policy_sha256": sha256_file(policy),
                 "contract_hashes_16": {k: v[:16] for k, v in c["hashes"].items() if k.endswith("sha256")},
@@ -575,7 +619,12 @@ def main() -> int:
     if a.json:
         a.json.parent.mkdir(parents=True, exist_ok=True)
         a.json.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
-    ok = "refused" not in res and res["falls"] == 0 and res.get("replay", {}).get("identical_to_1e-5", True)
+    ok = (
+        res["golden_role_obs"]["within_1e-5"]
+        and "refused" not in res
+        and res["falls"] == 0
+        and res.get("replay", {}).get("identical_to_1e-5", True)
+    )
     return 0 if ok else 1
 
 

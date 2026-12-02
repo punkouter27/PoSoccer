@@ -46,3 +46,36 @@ def test_pitch_surface_is_read_from_the_training_scene():
     p = guest.pitch_surface()
     assert p["half_extents_m"][0] > 0 and p["half_extents_m"][1] > 0
     assert p["mu"] > 0
+
+
+def _sidecar(tmp_path, contract, **overrides):
+    import hashlib
+
+    onnx = tmp_path / "policy.onnx"
+    onnx.write_bytes(b"not a real network")
+    sc = {
+        "creature": contract["creature"],
+        "n_obs": 131,
+        "n_action": 28,
+        "policy_sha256": hashlib.sha256(onnx.read_bytes()).hexdigest(),
+        "contract_version": contract["contract_version"],
+        "mujoco": contract["physics"]["mujoco"],
+        **{k: contract["hashes"][k] for k in ("interface_sha256", "morphology_sha256", "physics_sha256")},
+        **overrides,
+    }
+    onnx.with_suffix(".json").write_text(json.dumps(sc), encoding="utf-8")
+    return onnx
+
+
+def test_contract_is_the_v3_mujoco_4_1_pin(contract):
+    assert (contract["contract_version"], contract["physics"]["mujoco"]) == (guest.CONTRACT_MAJOR, guest.MUJOCO_PIN)
+
+
+def test_matching_sidecar_is_accepted(contract, tmp_path):
+    assert guest.sidecar_check(_sidecar(tmp_path, contract), (131, 28), contract)["_foreign"] is False
+
+
+def test_brain_from_an_older_contract_or_mujoco_is_refused(contract, tmp_path):
+    onnx = _sidecar(tmp_path, contract, contract_version=2, mujoco="4.0.0")
+    with pytest.raises(guest.ContractMismatch, match=r"UNITE v2 .*R46.*mujoco 4\.0\.0"):
+        guest.sidecar_check(onnx, (131, 28), contract)
