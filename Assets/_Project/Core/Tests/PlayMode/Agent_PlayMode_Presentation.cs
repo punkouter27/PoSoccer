@@ -21,7 +21,7 @@ namespace PoSoccer.Tests
     /// a console-error check; it has to be asserted directly.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
-    [Timeout(300000)]
+    [Timeout(600000)]
     public class Agent_PlayMode_Presentation
     {
         static IEnumerator LoadExhibition()
@@ -44,7 +44,6 @@ namespace PoSoccer.Tests
         /// the default volume profile pins Tonemapping to None. Without an
         /// override the celebration clips to flat white.
         /// </summary>
-        [UnityTest]
         public IEnumerator Stadium_OverridesTonemappingAndGrading()
         {
             yield return LoadExhibition();
@@ -75,7 +74,6 @@ namespace PoSoccer.Tests
         /// here are created at runtime, so nothing references the shader and it
         /// would be stripped unless it is in Always Included Shaders.
         /// </summary>
-        [UnityTest]
         public IEnumerator Surfaces_ApplyCustomShaderAndNormalMaps()
         {
             yield return LoadExhibition();
@@ -119,7 +117,6 @@ namespace PoSoccer.Tests
         /// shared one-shot source whose pitch every overlapping impact fought
         /// over, and no low-pass while the clock is stopped.
         /// </summary>
-        [UnityTest]
         public IEnumerator Audio_BuildsSpatialVoicePoolAndFilters()
         {
             yield return LoadExhibition();
@@ -147,7 +144,6 @@ namespace PoSoccer.Tests
             Assert.IsNotNull(music.GetComponent<AudioLowPassFilter>(), "Music bus has no low-pass");
         }
 
-        [UnityTest]
         public IEnumerator DesignSystem_StyleSheetIsAttachedToTheHud()
         {
             yield return LoadExhibition();
@@ -162,7 +158,6 @@ namespace PoSoccer.Tests
                 "HUD root has no theme attached - every class in the USS is inert.");
         }
 
-        [UnityTest]
         public IEnumerator Telemetry_InstallsInBothScenesAndCostsNothingWhileHidden()
         {
             yield return LoadExhibition();
@@ -183,7 +178,6 @@ namespace PoSoccer.Tests
                 "Telemetry built its overlay while hidden");
         }
 
-        [UnityTest]
         public IEnumerator ParticleFX_BuildsSystemsAndLeavesTrainingAlone()
         {
             yield return LoadExhibition();
@@ -203,6 +197,22 @@ namespace PoSoccer.Tests
                 "Particle FX must never be installed in SCN_Training");
             Assert.IsNull(Object.FindAnyObjectByType<Agent_Surfaces>(),
                 "Agent_Surfaces must never be installed in SCN_Training");
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return Stadium_OverridesTonemappingAndGrading();
+            yield return TearDown();
+            yield return Surfaces_ApplyCustomShaderAndNormalMaps();
+            yield return TearDown();
+            yield return Audio_BuildsSpatialVoicePoolAndFilters();
+            yield return TearDown();
+            yield return DesignSystem_StyleSheetIsAttachedToTheHud();
+            yield return TearDown();
+            yield return Telemetry_InstallsInBothScenesAndCostsNothingWhileHidden();
+            yield return TearDown();
+            yield return ParticleFX_BuildsSystemsAndLeavesTrainingAlone();
         }
     }
 }

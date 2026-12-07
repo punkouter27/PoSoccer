@@ -48,7 +48,6 @@ namespace PoSoccer.Tests
         /// Profiles with a null brainModel (BOT, and any personality parked back on the
         /// scripted bot) are exempt - there is no brain to mis-drive.
         /// </summary>
-        [Test]
         public void EveryDeployedBrain_RecordsTheGainItWasTrainedUnder()
         {
             var unknown = new StringBuilder();
@@ -74,7 +73,6 @@ namespace PoSoccer.Tests
         /// The substantive check. A mismatch is not cosmetic - it means the shipped
         /// brain is driving at a different magnitude than the one it was optimised for.
         /// </summary>
-        [Test]
         public void EveryDeployedBrain_WasTrainedAtTheCurrentActionGain()
         {
             var stale = new StringBuilder();
@@ -106,7 +104,6 @@ namespace PoSoccer.Tests
         /// this fails and points at the dead-band arithmetic that motivated 1.0, so the
         /// reasoning has to be re-made rather than rediscovered.
         /// </summary>
-        [Test]
         public void ActionGain_IsTheIdentity_OrTheChangeIsDeliberate()
         {
             Assert.That(Agent_Soccer.ActionGain, Is.EqualTo(1.0f).Within(1e-6f),
@@ -115,6 +112,14 @@ namespace PoSoccer.Tests
                 "that dead band was [0.625, 1.0] and p21's policy mean sat inside it. It also " +
                 "scales the TURN channel, which measured 2.1x the scripted bot's heading churn. " +
                 "If this change is intended, retrain every profile and update trainedActionGain.");
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            EveryDeployedBrain_RecordsTheGainItWasTrainedUnder();
+            EveryDeployedBrain_WasTrainedAtTheCurrentActionGain();
+            ActionGain_IsTheIdentity_OrTheChangeIsDeliberate();
         }
     }
 }

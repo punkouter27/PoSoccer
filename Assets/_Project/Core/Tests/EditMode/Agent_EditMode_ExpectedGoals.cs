@@ -23,7 +23,6 @@ namespace PoSoccer.Tests
             Agent_ExpectedGoals.Estimate(ball, Goal, GoalLine, Width, defenders, count,
                 -2.2f, 2.4f, 0.06f, 1.1f, out _, out _, out _);
 
-        [Test]
         public void TheAnswer_IsAProbability()
         {
             float pointBlank = Estimate(new Vector2(0f, 26.5f), Nobody, 0);
@@ -32,14 +31,12 @@ namespace PoSoccer.Tests
             Assert.That(ownHalf, Is.GreaterThan(0f).And.LessThan(1f));
         }
 
-        [Test]
         public void NearerTheGoal_IsWorthMore()
         {
             Assert.Greater(Estimate(new Vector2(0f, 22f), Nobody, 0),
                 Estimate(new Vector2(0f, 10f), Nobody, 0));
         }
 
-        [Test]
         public void ATightAngle_IsWorthLess_AtTheSameDistance()
         {
             // Both 8 m from the centre of the goal: one straight out, one along the line.
@@ -48,7 +45,6 @@ namespace PoSoccer.Tests
             Assert.Greater(central, wide);
         }
 
-        [Test]
         public void ADefenderInTheTriangle_CostsTheShot()
         {
             Vector2 ball = new(0f, 17f);
@@ -61,7 +57,6 @@ namespace PoSoccer.Tests
                 "a defender outside ball-post-post is not blocking anything");
         }
 
-        [Test]
         public void TheFeatures_AreReportedForTheCalibrationLog()
         {
             Vector2 ball = new(0f, 17f);
@@ -72,6 +67,16 @@ namespace PoSoccer.Tests
             Assert.AreEqual(10f, distance, 1e-4f);
             Assert.AreEqual(2f * Mathf.Atan(3f / 10f), angle, 1e-3f);
             Assert.AreEqual(1, blockers);
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            TheAnswer_IsAProbability();
+            NearerTheGoal_IsWorthMore();
+            ATightAngle_IsWorthLess_AtTheSameDistance();
+            ADefenderInTheTriangle_CostsTheShot();
+            TheFeatures_AreReportedForTheCalibrationLog();
         }
     }
 }

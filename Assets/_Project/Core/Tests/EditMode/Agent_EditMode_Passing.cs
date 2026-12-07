@@ -19,36 +19,29 @@ namespace PoSoccer.Tests
         static readonly Vector2 Ball = Vector2.zero;
         static readonly Vector2 Goal = new(0f, 27f);
 
-        [Test]
         public void APair_SendsItsSparePlayerForward_OnlyWhenItHasTheBall()
         {
             Assert.AreEqual(1, Agent_TeamRoles.DefenderCount(2, false), "out of possession: attacker + defender");
             Assert.AreEqual(0, Agent_TeamRoles.DefenderCount(2, true), "in possession: the spare player supports");
         }
 
-        [TestCase(3)]
-        [TestCase(4)]
-        [TestCase(5)]
         public void LargerSquads_KeepTheirShape_WithOrWithoutTheBall(int size)
         {
             Assert.AreEqual(Agent_TeamRoles.DefenderCount(size), Agent_TeamRoles.DefenderCount(size, true));
             Assert.AreEqual(Agent_TeamRoles.DefenderCount(size), Agent_TeamRoles.DefenderCount(size, false));
         }
 
-        [Test]
         public void AForwardPass_IsWorthTheGroundItGains()
         {
             Assert.AreEqual(6f, Agent_TeamRoles.PassProgress(20f, 14f, 20f), 1e-4f);
         }
 
-        [Test]
         public void ASquareOrBackwardPass_IsWorthNothing()
         {
             Assert.AreEqual(0f, Agent_TeamRoles.PassProgress(20f, 20f, 20f));
             Assert.AreEqual(0f, Agent_TeamRoles.PassProgress(14f, 20f, 14f));
         }
 
-        [Test]
         public void PassingBackAndForth_PaysOnlyOnce()
         {
             // Forward 20 -> 14 (frontier becomes 14), back 14 -> 20, forward again 20 -> 14.
@@ -62,14 +55,12 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0f, again, "the same stretch of pitch must not pay twice");
         }
 
-        [Test]
         public void ADribbleThenAShortPass_PaysOnlyForThePass()
         {
             // Possession began 20 m out; the passer carried it to 12 m, then passed to 11 m.
             Assert.AreEqual(1f, Agent_TeamRoles.PassProgress(12f, 11f, 20f), 1e-4f);
         }
 
-        [Test]
         public void Bot_Passes_WhenTheLaneIsBlockedAndTheTeammateIsOpenAndAhead()
         {
             var mate = new Vector2(6f, 8f);
@@ -78,7 +69,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(mate, target);
         }
 
-        [Test]
         public void Bot_LeadsAMovingTeammate()
         {
             var mate = new Vector2(6f, 8f);
@@ -86,14 +76,12 @@ namespace PoSoccer.Tests
             Assert.AreEqual(new Vector2(6f, 10f), target);
         }
 
-        [Test]
         public void Bot_KeepsTheBall_WhenTheLaneToGoalIsOpen()
         {
             var foe = new Vector2(-8f, -2f);   // behind and to the side
             Assert.IsFalse(Agent_HeuristicBot.ShouldPass(Ball, Goal, new Vector2(6f, 8f), Vector2.zero, foe, out _));
         }
 
-        [Test]
         public void Bot_DoesNotPassBackwards_OrIntoTheSameDefender()
         {
             var blocker = new Vector2(0f, 3f);
@@ -103,7 +91,6 @@ namespace PoSoccer.Tests
                 "the defender blocking the goal also blocks this pass");
         }
 
-        [Test]
         public void Bot_ShootsInsteadOfPassing_NearGoal()
         {
             var ball = new Vector2(0f, 22f);   // 5 m out
@@ -111,12 +98,30 @@ namespace PoSoccer.Tests
                 new Vector2(0f, 24f), out _));
         }
 
-        [Test]
         public void Bot_IgnoresATeammateTooCloseOrTooFar()
         {
             var foe = new Vector2(0f, 3f);
             Assert.IsFalse(Agent_HeuristicBot.ShouldPass(Ball, Goal, new Vector2(1f, 3f), Vector2.zero, foe, out _));
             Assert.IsFalse(Agent_HeuristicBot.ShouldPass(Ball, Goal, new Vector2(10f, 14f), Vector2.zero, foe, out _));
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            APair_SendsItsSparePlayerForward_OnlyWhenItHasTheBall();
+            LargerSquads_KeepTheirShape_WithOrWithoutTheBall(3);
+            LargerSquads_KeepTheirShape_WithOrWithoutTheBall(4);
+            LargerSquads_KeepTheirShape_WithOrWithoutTheBall(5);
+            AForwardPass_IsWorthTheGroundItGains();
+            ASquareOrBackwardPass_IsWorthNothing();
+            PassingBackAndForth_PaysOnlyOnce();
+            ADribbleThenAShortPass_PaysOnlyForThePass();
+            Bot_Passes_WhenTheLaneIsBlockedAndTheTeammateIsOpenAndAhead();
+            Bot_LeadsAMovingTeammate();
+            Bot_KeepsTheBall_WhenTheLaneToGoalIsOpen();
+            Bot_DoesNotPassBackwards_OrIntoTheSameDefender();
+            Bot_ShootsInsteadOfPassing_NearGoal();
+            Bot_IgnoresATeammateTooCloseOrTooFar();
         }
     }
 }

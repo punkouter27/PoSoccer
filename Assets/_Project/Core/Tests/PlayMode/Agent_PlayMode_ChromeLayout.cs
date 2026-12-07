@@ -37,7 +37,7 @@ namespace PoSoccer.Tests
     /// the resolved rectangles.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
-    [Timeout(300000)]
+    [Timeout(600000)]
     public class Agent_PlayMode_ChromeLayout
     {
         [UnityTearDown]
@@ -91,7 +91,6 @@ namespace PoSoccer.Tests
         // The corner map
         // ------------------------------------------------------------------
 
-        [UnityTest]
         public IEnumerator EveryPlayerFacingScene_KeepsTheStandardCornerMap()
         {
             foreach (string sceneName in new[] { "SCN_Menu", "SCN_Exhibition" })
@@ -190,7 +189,6 @@ namespace PoSoccer.Tests
             if (telemetry != null) telemetry.SetVisible(false);
         }
 
-        [UnityTest]
         public IEnumerator TheFpsReadout_IsHiddenUntilTheHealthPanelOpens()
         {
             bool previous = Agent_Chrome.ShowFps;
@@ -222,7 +220,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [UnityTest]
         public IEnumerator TheFpsReadout_IsTopCentreAndClearsEverythingElseInTheCentre()
         {
             bool previousFps = Agent_Chrome.ShowFps;
@@ -281,7 +278,6 @@ namespace PoSoccer.Tests
         /// The build stamp left the canvas for the page footer (2026-11-20); the stamp itself
         /// is still produced for the player and still YYMMDD.
         /// </summary>
-        [UnityTest]
         public IEnumerator TheBuildStamp_IsOffTheCanvasButStillValid()
         {
             SceneManager.LoadScene("SCN_Menu");
@@ -351,7 +347,6 @@ namespace PoSoccer.Tests
 
         // ------------------------------------------------------------------
 
-        [UnityTest]
         public IEnumerator EveryChromeElement_StaysInsideTheSafeArea()
         {
             bool previousFps = Agent_Chrome.ShowFps;
@@ -392,7 +387,6 @@ namespace PoSoccer.Tests
         /// The upper-left screen name sits inside the chrome's reserved bar, so it
         /// can never reach the scoreboard - the condition the user put on adding it.
         /// </summary>
-        [UnityTest]
         public IEnumerator TheSceneTitle_StaysInsideTheChromeBar_AboveTheScoreboard()
         {
             SceneManager.LoadScene("SCN_Exhibition");
@@ -417,7 +411,6 @@ namespace PoSoccer.Tests
                 "The screen name overlaps the scoreboard.");
         }
 
-        [UnityTest]
         public IEnumerator TheTabPanel_PausesAndResumesTheMatch()
         {
             SceneManager.LoadScene("SCN_Exhibition");
@@ -438,6 +431,24 @@ namespace PoSoccer.Tests
             yield return Frames(2);
             Assert.IsFalse(Agent_TimeFreeze.IsFrozen, "Closing TAB Debug & Stats panel left the clock frozen");
             Assert.AreEqual(1f, Time.timeScale, 0.0001f);
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return EveryPlayerFacingScene_KeepsTheStandardCornerMap();
+            yield return TearDown();
+            yield return TheFpsReadout_IsHiddenUntilTheHealthPanelOpens();
+            yield return TearDown();
+            yield return TheFpsReadout_IsTopCentreAndClearsEverythingElseInTheCentre();
+            yield return TearDown();
+            yield return TheBuildStamp_IsOffTheCanvasButStillValid();
+            yield return TearDown();
+            yield return EveryChromeElement_StaysInsideTheSafeArea();
+            yield return TearDown();
+            yield return TheSceneTitle_StaysInsideTheChromeBar_AboveTheScoreboard();
+            yield return TearDown();
+            yield return TheTabPanel_PausesAndResumesTheMatch();
         }
     }
 }

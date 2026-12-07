@@ -136,7 +136,6 @@ namespace PoSoccer.Tests
                    "|contact=" + contact;
         }
 
-        [Test]
         public void InterfaceVersion_MatchesTheContractItNames()
         {
             Assert.That(InterfaceFingerprints.ContainsKey(Agent_Realism.INTERFACE_VERSION), Is.True,
@@ -148,7 +147,6 @@ namespace PoSoccer.Tests
                 "plan the retrain (or distillation, AGENTS.md 'Frozen interface').");
         }
 
-        [Test]
         public void PhysicsVersion_MatchesTheDynamicsItNames()
         {
             Assert.That(PhysicsFingerprints.ContainsKey(Agent_Realism.PHYSICS_VERSION), Is.True,
@@ -164,14 +162,12 @@ namespace PoSoccer.Tests
         /// A brain is trained in SCN_Training and played in SCN_Exhibition. Any difference in
         /// the dynamics fields between the two is a train/deploy mismatch nothing else reports.
         /// </summary>
-        [Test]
         public void ExhibitionScene_HasTheTrainingSceneDynamics()
         {
             Assert.That(SceneFingerprint("Assets/_Project/Scenes/SCN_Exhibition.unity"),
                 Is.EqualTo(SceneFingerprint("Assets/_Project/Scenes/SCN_Training.unity")));
         }
 
-        [Test]
         public void EveryDeployedBrain_IsTaggedWithTheVersionsThisRuntimeApplies()
         {
             string[] guids = AssetDatabase.FindAssets("t:Reward_Settings");
@@ -205,6 +201,15 @@ namespace PoSoccer.Tests
             }
             Assert.That(problems.Length, Is.Zero,
                 "Deployed brains whose checkpoint tags do not match this runtime:\n" + problems);
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            InterfaceVersion_MatchesTheContractItNames();
+            PhysicsVersion_MatchesTheDynamicsItNames();
+            ExhibitionScene_HasTheTrainingSceneDynamics();
+            EveryDeployedBrain_IsTaggedWithTheVersionsThisRuntimeApplies();
         }
     }
 }

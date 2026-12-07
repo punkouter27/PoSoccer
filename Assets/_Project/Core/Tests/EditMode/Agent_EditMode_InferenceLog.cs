@@ -7,13 +7,10 @@ namespace PoSoccer.Tests
     /// <summary>Each brain prints its "&lt;brain&gt;.onnx inference running" line once per session.</summary>
     public sealed class Agent_EditMode_InferenceLog
     {
-        [SetUp]
         public void SetUp() => Agent_InferenceLog.Clear();
 
-        [TearDown]
         public void TearDown() => Agent_InferenceLog.Clear();
 
-        [Test]
         public void EachBrainLogsOnce()
         {
             LogAssert.Expect(LogType.Log, Agent_InferenceLog.Line("KIM", "Blue"));
@@ -25,10 +22,23 @@ namespace PoSoccer.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
-        [Test]
         public void LineCarriesTheBrainFileAndMarker()
         {
             StringAssert.Contains("KIM.onnx inference running", Agent_InferenceLog.Line("KIM", "x"));
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(EachBrainLogsOnce);
+            RunSubtest(LineCarriesTheBrainFileAndMarker);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            SetUp();
+            try { body(); }
+            finally { TearDown(); }
         }
     }
 }

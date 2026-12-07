@@ -16,7 +16,6 @@ namespace PoSoccer.Tests
 
         // -- The shipped file ----------------------------------------------------
 
-        [Test]
         public void ShippedManifest_CoversEveryFaceCharacter_FiveEmotionsByFiveLevels()
         {
             Assert.IsTrue(File.Exists(ManifestPath), $"{ManifestPath} is missing: run PoSoccer/Voices/Rebuild voices.json.");
@@ -69,7 +68,6 @@ namespace PoSoccer.Tests
 
         // -- The generator (pure) ----------------------------------------------------
 
-        [Test]
         public void Build_ListsEveryCell_FlagsExistingFiles_AndKeepsVoiceProfiles()
         {
             var roster = new List<Agent_VoiceManifest.RosterEntry>
@@ -96,7 +94,6 @@ namespace PoSoccer.Tests
             StringAssert.Contains("\"file\": \"matt/angry-1.wav\", \"exists\": false", json);
         }
 
-        [Test]
         public void ProfileFromPitch_GivesEveryRosterCharacterADifferentVoice()
         {
             string[] names = { "MATT", "KIM", "NICK", "ALAN", "BAILY", "BRENDAN", "DECOY", "DUPEE", "JH", "JOSH", "MANZI", "MAYA", "PORTO", "SOKOL", "TONG", "VELEZ" };
@@ -113,7 +110,6 @@ namespace PoSoccer.Tests
 
         // -- The procedural imitation ------------------------------------------------
 
-        [Test]
         public void Procedural_EveryEmotion_IsAudible_AndLevelFiveIsLouderAndLonger()
         {
             var voice = Agent_VoiceManifest.ProfileFromPitch("SOKOL", 0.85f);
@@ -130,7 +126,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void Procedural_IsDeterministic_AndCharactersAndTakesDiffer()
         {
             var matt = Agent_VoiceManifest.ProfileFromPitch("MATT", 0.92f);
@@ -163,6 +158,16 @@ namespace PoSoccer.Tests
             if (a.Length != b.Length) return false;
             for (int index = 0; index < a.Length; index++) if (Mathf.Abs(a[index] - b[index]) > 1e-6f) return false;
             return true;
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            ShippedManifest_CoversEveryFaceCharacter_FiveEmotionsByFiveLevels();
+            Build_ListsEveryCell_FlagsExistingFiles_AndKeepsVoiceProfiles();
+            ProfileFromPitch_GivesEveryRosterCharacterADifferentVoice();
+            Procedural_EveryEmotion_IsAudible_AndLevelFiveIsLouderAndLonger();
+            Procedural_IsDeterministic_AndCharactersAndTakesDiffer();
         }
     }
 }

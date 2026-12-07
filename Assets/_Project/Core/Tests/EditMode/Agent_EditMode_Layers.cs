@@ -18,7 +18,6 @@ namespace PoSoccer.Tests
             Agent_Layers.PLAYER_BLUE, Agent_Layers.PLAYER_RED,
         };
 
-        [Test]
         public void EveryLayerTheCodeNames_ExistsInTheSlotItWasAuthoredIn()
         {
             Assert.That(LayerMask.NameToLayer(Agent_Layers.PLAYER), Is.EqualTo(6));
@@ -29,7 +28,6 @@ namespace PoSoccer.Tests
             Assert.That(LayerMask.NameToLayer(Agent_Layers.PLAYER_RED), Is.EqualTo(11));
         }
 
-        [Test]
         public void EverySensorInTheBattery_NamesALayerThatExists()
         {
             foreach (var spec in Sensor_Vision.Battery)
@@ -40,7 +38,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void Fx_CollidesWithNothing_AndGameplayLayersStillCollideWithEachOther()
         {
             int fx = LayerMask.NameToLayer(Agent_Layers.FX);
@@ -65,6 +62,14 @@ namespace PoSoccer.Tests
                         "the collision matrix was meant to change for FX only.");
                 }
             }
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            EveryLayerTheCodeNames_ExistsInTheSlotItWasAuthoredIn();
+            EverySensorInTheBattery_NamesALayerThatExists();
+            Fx_CollidesWithNothing_AndGameplayLayersStillCollideWithEachOther();
         }
     }
 }

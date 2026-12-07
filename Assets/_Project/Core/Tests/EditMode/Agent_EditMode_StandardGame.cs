@@ -12,10 +12,8 @@ namespace PoSoccer.Tests
     /// </summary>
     public sealed class Agent_EditMode_StandardGame
     {
-        [TearDown]
         public void TearDown() => Agent_InferenceClock.Reset();
 
-        [Test]
         public void InferenceClock_AveragesTheLastWindowOfDecisions()
         {
             Agent_InferenceClock.Reset();
@@ -35,7 +33,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(1d, Agent_InferenceClock.AverageMs, 1e-9, "NaN and negative samples are dropped");
         }
 
-        [Test]
         public void InferenceClock_CountsOnlyStepsThatCollectedObservations()
         {
             Agent_InferenceClock.Reset();
@@ -49,7 +46,6 @@ namespace PoSoccer.Tests
             Assert.GreaterOrEqual(Agent_InferenceClock.AverageMs, 0d);
         }
 
-        [Test]
         public void DemoModeSettings_ShipWithTheStandardsNumbers()
         {
             var settings = Resources.Load<Agent_DemoModeSettings>(Agent_DemoModeSettings.RESOURCE);
@@ -64,14 +60,12 @@ namespace PoSoccer.Tests
                 $"demo menu scene {settings.menuScene} does not exist");
         }
 
-        [Test]
         public void DemoMode_StartsAtTheThresholdNotBefore()
         {
             Assert.IsFalse(Agent_DemoMode.ShouldStart(29.9f, 30f));
             Assert.IsTrue(Agent_DemoMode.ShouldStart(30f, 30f));
         }
 
-        [Test]
         public void DemoMode_ALongLoadingFrameIsNotIdleTime()
         {
             // The WebGL player's first frame lands after a ~70 s shader warm-up.
@@ -85,7 +79,6 @@ namespace PoSoccer.Tests
             Assert.IsTrue(Agent_DemoMode.ShouldStart(idle + 1e-3f, 30f), "30 s of ordinary frames still starts it");
         }
 
-        [Test]
         public void DemoMode_CameraDwellSkipsALongFrame()
         {
             const float dwell = 7f;
@@ -101,7 +94,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(1, cuts, "7.2 s of 60 fps frames is one shot");
         }
 
-        [Test]
         public void RewardTerms_IncludeSquaredActionRateAndEnergy()
         {
             CollectionAssert.Contains(Agent_Soccer.TermNames, "action_rate_sq");
@@ -111,7 +103,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0.5f, Agent_Soccer.EnergyCost(2f, 0f), 1e-6f, "saturation is clamped to 1");
         }
 
-        [Test]
         public void RewardTerms_IncludeTorqueSpinAndFootSliding_EachItsOwnTerm()
         {
             Assert.AreEqual(Agent_Soccer.TermCount, Agent_Soccer.TermNames.Length);
@@ -128,7 +119,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(1f, Agent_Soccer.SlideCost(10f), 1e-6f, "sliding is clamped to 1");
         }
 
-        [Test]
         public void ShippedProfiles_KeepTheNewPenaltiesOff_SoTheirBrainsStillMatchTheirTraining()
         {
             foreach (string guid in AssetDatabase.FindAssets("t:Reward_Settings", new[] { "Assets/_Project/RL_Models" }))
@@ -148,7 +138,6 @@ namespace PoSoccer.Tests
         /// the profile terms). Action rate pays once per decision (period 8), at most 4 per
         /// decision; energy pays every step, at most 1.
         /// </summary>
-        [Test]
         public void TrainerConfigs_SetTheNewPenaltyWeights_WithinTheRewardBudget()
         {
             var standard = AssetDatabase.LoadAssetAtPath<Reward_Settings>("Assets/_Project/RL_Models/Standard_v01/Reward_STANDARD.asset");
@@ -178,7 +167,6 @@ namespace PoSoccer.Tests
             return value;
         }
 
-        [Test]
         public void PageTemplate_DrawsTheChromeOutsideTheCanvas()
         {
             string page = File.ReadAllText(Path.Combine("Assets", "WebGLTemplates", "Po", "index.html"));
@@ -190,7 +178,6 @@ namespace PoSoccer.Tests
             StringAssert.Contains("<main id=\"frame\">", page, "the game sits in the page's <main> landmark (axe region)");
         }
 
-        [Test]
         public void PanelSettings_ScaleForLandscapeAndPortrait()
         {
             var panel = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>("Assets/_Project/UI/PanelSettings.asset");
@@ -198,6 +185,29 @@ namespace PoSoccer.Tests
             Assert.AreEqual(UnityEngine.UIElements.PanelScaleMode.ScaleWithScreenSize, panel.scaleMode);
             Assert.AreEqual(UnityEngine.UIElements.PanelScreenMatchMode.Expand, panel.screenMatchMode,
                 "Expand keeps the 1080x1920 layout whole on a 16:9 desktop and identical on a 9:16 phone");
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(InferenceClock_AveragesTheLastWindowOfDecisions);
+            RunSubtest(InferenceClock_CountsOnlyStepsThatCollectedObservations);
+            RunSubtest(DemoModeSettings_ShipWithTheStandardsNumbers);
+            RunSubtest(DemoMode_StartsAtTheThresholdNotBefore);
+            RunSubtest(DemoMode_ALongLoadingFrameIsNotIdleTime);
+            RunSubtest(DemoMode_CameraDwellSkipsALongFrame);
+            RunSubtest(RewardTerms_IncludeSquaredActionRateAndEnergy);
+            RunSubtest(RewardTerms_IncludeTorqueSpinAndFootSliding_EachItsOwnTerm);
+            RunSubtest(ShippedProfiles_KeepTheNewPenaltiesOff_SoTheirBrainsStillMatchTheirTraining);
+            RunSubtest(TrainerConfigs_SetTheNewPenaltyWeights_WithinTheRewardBudget);
+            RunSubtest(PageTemplate_DrawsTheChromeOutsideTheCanvas);
+            RunSubtest(PanelSettings_ScaleForLandscapeAndPortrait);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            try { body(); }
+            finally { TearDown(); }
         }
     }
 }

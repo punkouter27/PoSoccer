@@ -21,7 +21,6 @@ namespace PoSoccer.Tests
         string _savedStamina;
         string _savedReaction;
 
-        [SetUp]
         public void SaveEnvironment()
         {
             _savedStamina = Environment.GetEnvironmentVariable(Agent_RunConfig.STAMINA_MODEL);
@@ -30,7 +29,6 @@ namespace PoSoccer.Tests
             Environment.SetEnvironmentVariable(Agent_RunConfig.REACTION_MS, null);
         }
 
-        [TearDown]
         public void RestoreEnvironment()
         {
             Environment.SetEnvironmentVariable(Agent_RunConfig.STAMINA_MODEL, _savedStamina);
@@ -52,7 +50,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void NewProfile_DefaultsToShippedStaminaAndNoLatency()
         {
             var profile = ScriptableObject.CreateInstance<Reward_Settings>();
@@ -69,7 +66,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void NoProfileAndNoEnvironment_IsOff()
         {
             Assert.That(Agent_Realism.EffectiveStaminaModel(null), Is.EqualTo(Reward_Settings.StaminaModel.Shipped));
@@ -82,7 +78,6 @@ namespace PoSoccer.Tests
         /// was trained. A profile that turns one on must also carry a brain trained with it
         /// (Agent_EditMode_CheckpointTags checks that pairing once it is stamped).
         /// </summary>
-        [Test]
         public void EveryShippedProfile_HasRealismOptionsOff()
         {
             var on = new StringBuilder();
@@ -105,7 +100,6 @@ namespace PoSoccer.Tests
                 "would read a different world:\n" + on);
         }
 
-        [Test]
         public void EnvironmentOverridesProfile_BothWays()
         {
             var profile = ScriptableObject.CreateInstance<Reward_Settings>();
@@ -135,7 +129,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void ReactionDelay_RoundsToWholeTicks()
         {
             Assert.That(Agent_Realism.ReactionDelayTicks(200f, 0.01f), Is.EqualTo(20));
@@ -143,7 +136,6 @@ namespace PoSoccer.Tests
             Assert.That(Agent_Realism.ReactionDelayTicks(200f, 0f), Is.EqualTo(0));
         }
 
-        [Test]
         public void VersionTags_AreTheBaseTagsWhenOff()
         {
             Assert.That(Agent_Realism.InterfaceVersionFor(0f), Is.EqualTo(Agent_Realism.INTERFACE_VERSION));
@@ -155,7 +147,6 @@ namespace PoSoccer.Tests
         }
 
         /// <summary>The Shipped model must not touch a single serialized stamina field.</summary>
-        [Test]
         public void ShippedStaminaModel_LeavesEveryFieldUnchanged()
         {
             var go = new GameObject("StaminaProbe");
@@ -176,7 +167,6 @@ namespace PoSoccer.Tests
         /// The Human model is the calibration it claims: about 6 s of sprint from a full tank,
         /// and a repeated-sprint decrement that never exceeds 20% of the ceiling.
         /// </summary>
-        [Test]
         public void HumanStaminaModel_GivesAboutSixSecondsOfSprint()
         {
             var go = new GameObject("StaminaProbe");
@@ -207,7 +197,6 @@ namespace PoSoccer.Tests
         /// 75 kg reference times bodyScale squared (the top-down body's area). Item 46 was
         /// already true when it was listed; this pins it.
         /// </summary>
-        [Test]
         public void EveryProfile_MassScalesWithBodyArea()
         {
             var off = new StringBuilder();
@@ -228,5 +217,26 @@ namespace PoSoccer.Tests
             s.maxStamina, s.drainPerSecond, s.rechargePerSecond, s.wearPerBoostSecond,
             s.wearFloor, s.recoveryDelaySeconds, s.depletedRecoveryFactor, s.Current,
         };
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(NewProfile_DefaultsToShippedStaminaAndNoLatency);
+            RunSubtest(NoProfileAndNoEnvironment_IsOff);
+            RunSubtest(EveryShippedProfile_HasRealismOptionsOff);
+            RunSubtest(EnvironmentOverridesProfile_BothWays);
+            RunSubtest(ReactionDelay_RoundsToWholeTicks);
+            RunSubtest(VersionTags_AreTheBaseTagsWhenOff);
+            RunSubtest(ShippedStaminaModel_LeavesEveryFieldUnchanged);
+            RunSubtest(HumanStaminaModel_GivesAboutSixSecondsOfSprint);
+            RunSubtest(EveryProfile_MassScalesWithBodyArea);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            SaveEnvironment();
+            try { body(); }
+            finally { RestoreEnvironment(); }
+        }
     }
 }

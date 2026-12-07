@@ -59,7 +59,6 @@ namespace PoSoccer.Tests
         // micro-detail). Still under the budget, so the budget is unchanged.
         const int MAX_CBUFFER_ENTRIES = 24;
 
-        [Test]
         public void TheShader_AddsNoVariantKeywordsOfItsOwn()
         {
             string source = ReadOrFail(SHADER_PATH);
@@ -92,7 +91,6 @@ namespace PoSoccer.Tests
                 "pragma to InheritedPragmas here with the measurement in the commit.");
         }
 
-        [Test]
         public void TheConstantBuffer_StaysWithinBudget()
         {
             string source = ReadOrFail(SHADER_PATH);
@@ -133,7 +131,6 @@ namespace PoSoccer.Tests
         /// a term inline into the .shader would move it out from under that
         /// test's nose while still compiling and rendering.
         /// </summary>
-        [Test]
         public void EveryEffectTerm_StaysInTheIncludeWhereTheAtlasGuardCanSeeIt()
         {
             Assert.IsTrue(File.Exists(INCLUDE_PATH),
@@ -153,6 +150,14 @@ namespace PoSoccer.Tests
         {
             Assert.IsTrue(File.Exists(path), $"{path} is missing.");
             return File.ReadAllText(path);
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            TheShader_AddsNoVariantKeywordsOfItsOwn();
+            TheConstantBuffer_StaysWithinBudget();
+            EveryEffectTerm_StaysInTheIncludeWhereTheAtlasGuardCanSeeIt();
         }
     }
 }

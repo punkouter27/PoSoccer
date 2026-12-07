@@ -33,10 +33,8 @@ namespace PoSoccer.Tests
         const string SHADER_PATH = "Assets/_Project/Environments/Shaders/PoSoccer_SpriteLitFX.shader";
         const string FX_INCLUDE = "Assets/_Project/Environments/Shaders/PoSoccerFX.hlsl";
 
-        [SetUp]
         public void ResetPalette() => Agent_Palette.ResetForTests();
 
-        [Test]
         public void EveryTeamColourConsumer_ReadsThePalette()
         {
             Assert.AreEqual(Agent_Palette.Blue, Agent_UIStyle.BlueTeam,
@@ -67,7 +65,6 @@ namespace PoSoccer.Tests
         /// two other modes exist, and this test asserts the gap rather than
         /// hiding it, so nobody later concludes the modes are decorative.
         /// </summary>
-        [Test]
         public void AlternativePalettes_AreDifferentAndSeparableByLuminance()
         {
             SetModeWithoutPrefs(Agent_Palette.Mode.Standard);
@@ -103,7 +100,6 @@ namespace PoSoccer.Tests
             return Mathf.Abs(lumaA - lumaB);
         }
 
-        [Test]
         public void EveryShippedProfile_ShipsWithNoKit()
         {
             string[] guids = AssetDatabase.FindAssets("t:Reward_Settings");
@@ -127,7 +123,6 @@ namespace PoSoccer.Tests
         /// Every property the FX include reads must be declared in all three
         /// passes' CBUFFERs, and the Properties block must expose it.
         /// </summary>
-        [Test]
         public void ShaderConstantBuffer_IsIdenticalInEveryPass()
         {
             string shader = File.ReadAllText(SHADER_PATH);
@@ -166,7 +161,6 @@ namespace PoSoccer.Tests
         /// choice) and only shows up as "the rim never looked like a rim". Every
         /// use of the raw `uv` inside the effect functions is what went wrong.
         /// </summary>
-        [Test]
         public void EveryUvSpaceEffect_MapsThroughTheSpriteSlot()
         {
             string include = File.ReadAllText(FX_INCLUDE);
@@ -211,7 +205,6 @@ namespace PoSoccer.Tests
         /// nothing from shipping while costing a colour copy per frame.
         /// See docs/gfx-audio-pass-2026-09-06.md.
         /// </summary>
-        [Test]
         public void The2DRenderer_CarriesNoRendererFeatures()
         {
             var data = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.ScriptableRendererData>(
@@ -239,6 +232,23 @@ namespace PoSoccer.Tests
             Agent_Palette.Current = mode;
             PlayerPrefs.DeleteKey("posoccer.palette.mode");
             PlayerPrefs.DeleteKey("posoccer.palette.typescale");
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(EveryTeamColourConsumer_ReadsThePalette);
+            RunSubtest(AlternativePalettes_AreDifferentAndSeparableByLuminance);
+            RunSubtest(EveryShippedProfile_ShipsWithNoKit);
+            RunSubtest(ShaderConstantBuffer_IsIdenticalInEveryPass);
+            RunSubtest(EveryUvSpaceEffect_MapsThroughTheSpriteSlot);
+            RunSubtest(The2DRenderer_CarriesNoRendererFeatures);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            ResetPalette();
+            body();
         }
     }
 }

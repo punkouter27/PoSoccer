@@ -14,13 +14,10 @@ namespace PoSoccer.Tests
     /// </summary>
     public sealed class Agent_EditMode_SpectatorSpeed
     {
-        [SetUp]
         public void SetUp() => Agent_TimeFreeze.ReleaseAll();
 
-        [TearDown]
         public void TearDown() => Agent_TimeFreeze.ReleaseAll();
 
-        [Test]
         public void DefaultsToOne_AndDrivesTheClock()
         {
             Assert.AreEqual(1f, Agent_TimeFreeze.SpectatorSpeed, 0.0001f);
@@ -34,7 +31,6 @@ namespace PoSoccer.Tests
                 "against a match left running fast.");
         }
 
-        [Test]
         public void IsClampedToTheSupportedRange()
         {
             Agent_TimeFreeze.SpectatorSpeed = 100f;
@@ -50,7 +46,6 @@ namespace PoSoccer.Tests
                 "NaN must be ignored, not stored.");
         }
 
-        [Test]
         public void AFreezeAlwaysWins_AndTheSpeedComesBackWhenItLifts()
         {
             Agent_TimeFreeze.SpectatorSpeed = 4f;
@@ -70,7 +65,6 @@ namespace PoSoccer.Tests
                 "Releasing the last holder must restore the viewer's speed, not 1x.");
         }
 
-        [Test]
         public void ComposesWithTheHitStop_RatherThanReplacingIt()
         {
             Agent_TimeFreeze.SpectatorSpeed = 2f;
@@ -85,7 +79,6 @@ namespace PoSoccer.Tests
                 "The end of a hit-stop reset the clock to 1x over the viewer's 2x.");
         }
 
-        [Test]
         public void ReleaseAll_ResetsTheSpeed()
         {
             Agent_TimeFreeze.SpectatorSpeed = 0.25f;
@@ -99,6 +92,23 @@ namespace PoSoccer.Tests
                 "ReleaseAll is the scene-entry reset. A speed that survives it follows " +
                 "the viewer into the next match.");
             Assert.AreEqual(1f, Time.timeScale, 0.0001f);
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(DefaultsToOne_AndDrivesTheClock);
+            RunSubtest(IsClampedToTheSupportedRange);
+            RunSubtest(AFreezeAlwaysWins_AndTheSpeedComesBackWhenItLifts);
+            RunSubtest(ComposesWithTheHitStop_RatherThanReplacingIt);
+            RunSubtest(ReleaseAll_ResetsTheSpeed);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            SetUp();
+            try { body(); }
+            finally { TearDown(); }
         }
     }
 }

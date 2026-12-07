@@ -3,7 +3,7 @@
     "No Unity MCP servers, on purpose (2026-11-07). The CoplayDev, IvanMurzak and",
     "Unity-Skills packages were removed; the editor is driven only by the headless",
     "CLI pipeline: scripts/unity-test.ps1, scripts/unity-exec.ps1 and",
-    "scripts/build-headless.ps1 (see CLAUDE.md, 'Headless Unity CLI')."
+    "scripts/build-headless.ps1 (see docs/project-notes.md, 'Headless Unity CLI')."
   ],
   "mcpServers": {}
 }

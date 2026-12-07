@@ -35,7 +35,7 @@ namespace PoSoccer.Tests
     /// suite ends up green against a game that throws.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
-    [Timeout(300000)]
+    [Timeout(600000)]
     public class Agent_PlayMode_SmokeRun
     {
         /// <summary>Seconds of real play per lineup. Long enough for the countdown, kickoff and contact.</summary>
@@ -121,7 +121,6 @@ namespace PoSoccer.Tests
                 context + " logged errors:\n" + Agent_ErrorSink.Report());
         }
 
-        [UnityTest]
         public IEnumerator Menu_LoadsAndLogsNothing()
         {
             SceneManager.LoadScene("SCN_Menu");
@@ -142,9 +141,7 @@ namespace PoSoccer.Tests
         /// One lineup per profile per squad size, each played for real seconds
         /// rather than teleported through. The point is the frames, not the score.
         /// </summary>
-        [UnityTest]
-        public IEnumerator EveryLineup_PlaysWithoutLoggingAnError(
-            [Values(1, 2)] int squadSize)
+        public IEnumerator EveryLineup_PlaysWithoutLoggingAnError(int squadSize)
         {
             var profiles = new List<Reward_Settings>();
             yield return LoadRoster(profiles);
@@ -199,7 +196,6 @@ namespace PoSoccer.Tests
         /// gated on IsVisualScene instead of IsMatchScene shows up as six copies
         /// fighting over one camera.
         /// </summary>
-        [UnityTest]
         public IEnumerator Gallery_RunsWithoutLoggingAnError()
         {
             Agent_MatchSetup.Clear();
@@ -212,6 +208,21 @@ namespace PoSoccer.Tests
             yield return PlayRealtime(PLAY_SECONDS);
 
             AssertNoErrors("The checkpoint gallery");
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return Menu_LoadsAndLogsNothing();
+            yield return TearDown();
+            yield return SetUp();
+            yield return EveryLineup_PlaysWithoutLoggingAnError(1);
+            yield return TearDown();
+            yield return SetUp();
+            yield return EveryLineup_PlaysWithoutLoggingAnError(2);
+            yield return TearDown();
+            yield return SetUp();
+            yield return Gallery_RunsWithoutLoggingAnError();
         }
     }
 }

@@ -73,7 +73,6 @@ namespace PoSoccer.Tests
             Assert.Greater(pitchColliders, 0, $"{label}: found no wall/goal colliders at all");
         }
 
-        [UnityTest]
         public IEnumerator Layers_AreStamped_OnTheAuthoredPitchAndOnAClone()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -91,7 +90,6 @@ namespace PoSoccer.Tests
             Object.Destroy(clone);
         }
 
-        [UnityTest]
         public IEnumerator EverySensor_CastsAgainstOneLayer_ThatIsNotItsOwn()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -154,7 +152,6 @@ namespace PoSoccer.Tests
         /// behind the ball), then faces the east wall from 3 m. The centre ray of every
         /// sensor points along the eye axis, so each target is on a ray by construction.
         /// </summary>
-        [UnityTest]
         public IEnumerator Sensors_SeeTheirOwnClass_AndNeverTheirCaster()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -207,6 +204,16 @@ namespace PoSoccer.Tests
                 Assert.AreEqual(pitchLayer, wallRays[i].HitGameObject.layer,
                     $"Wall ray {i} stopped on '{wallRays[i].HitGameObject.name}', which is not pitch geometry");
             }
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return Layers_AreStamped_OnTheAuthoredPitchAndOnAClone();
+            yield return TearDown();
+            yield return EverySensor_CastsAgainstOneLayer_ThatIsNotItsOwn();
+            yield return TearDown();
+            yield return Sensors_SeeTheirOwnClass_AndNeverTheirCaster();
         }
     }
 }

@@ -42,7 +42,6 @@ namespace PoSoccer.Tests
             yield return null;   // components added in Awake reach their own Start
         }
 
-        [UnityTest]
         public IEnumerator TrainingScene_HasNoSpectatorLayer()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -64,7 +63,6 @@ namespace PoSoccer.Tests
                 "Training must run at an unmodified time scale.");
         }
 
-        [UnityTest]
         public IEnumerator ExhibitionScene_InstallsSpectatorLayer()
         {
             yield return LoadExhibition();
@@ -86,7 +84,6 @@ namespace PoSoccer.Tests
             Assert.IsTrue(commentary.enabled, "Agent_Commentary disabled itself in a match scene");
         }
 
-        [UnityTest]
         public IEnumerator Crowd_BuildsBoardsAndStandsWithoutLightWaste()
         {
             yield return LoadExhibition();
@@ -105,7 +102,6 @@ namespace PoSoccer.Tests
         /// start before it finishes - and, more importantly, must always resume.
         /// A countdown that failed to release would hang the game on a black pitch.
         /// </summary>
-        [UnityTest]
         public IEnumerator OpeningCountdown_FreezesThenResumes()
         {
             yield return LoadExhibition();
@@ -125,7 +121,6 @@ namespace PoSoccer.Tests
         /// ghosts, and gives everything back. The ghost cleanup matters - the
         /// ghosts are re-created per goal, so a leak would accumulate all match.
         /// </summary>
-        [UnityTest]
         public IEnumerator Goal_PlaysReplayThenRestoresClockAndCleansUp()
         {
             yield return LoadExhibition();
@@ -177,6 +172,20 @@ namespace PoSoccer.Tests
             while (!Mathf.Approximately(Time.timeScale, target)
                    && Time.realtimeSinceStartup < deadline)
                 yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return TrainingScene_HasNoSpectatorLayer();
+            yield return TearDown();
+            yield return ExhibitionScene_InstallsSpectatorLayer();
+            yield return TearDown();
+            yield return Crowd_BuildsBoardsAndStandsWithoutLightWaste();
+            yield return TearDown();
+            yield return OpeningCountdown_FreezesThenResumes();
+            yield return TearDown();
+            yield return Goal_PlaysReplayThenRestoresClockAndCleansUp();
         }
     }
 }

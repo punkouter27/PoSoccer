@@ -124,7 +124,6 @@ namespace PoSoccer.Tests
         /// The ordering property. A dense term whose episode ceiling exceeds the biggest
         /// terminal reward can, by itself, reorder which outcome the policy prefers.
         /// </summary>
-        [Test]
         public void NoDenseTerm_CanOutweighTheLargestTerminalReward()
         {
             var bad = new StringBuilder();
@@ -175,7 +174,6 @@ namespace PoSoccer.Tests
         /// The sum of the positive dense ceilings should not swamp a goal either. Even
         /// when no single term trips the test above, several together can.
         /// </summary>
-        [Test]
         public void TotalPositiveDenseCeiling_StaysComparableToAGoal()
         {
             var bad = new StringBuilder();
@@ -209,13 +207,20 @@ namespace PoSoccer.Tests
         /// Documents the step-rate fact the ceilings depend on, so a future change to the
         /// decision period or the timestep cannot quietly invalidate every number above.
         /// </summary>
-        [Test]
         public void DenseRewards_AreChargedEveryPhysicsStep_NotEveryDecision()
         {
             Assert.That(Time.fixedDeltaTime, Is.EqualTo(0.01f).Within(1e-4f),
                 "Fixed timestep is no longer 0.01s. Every per-episode reward ceiling in " +
                 "Agent_EditMode_RewardBudget scales with the number of physics steps per " +
                 "episode, so this changes all of them.");
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            NoDenseTerm_CanOutweighTheLargestTerminalReward();
+            TotalPositiveDenseCeiling_StaysComparableToAGoal();
+            DenseRewards_AreChargedEveryPhysicsStep_NotEveryDecision();
         }
     }
 }

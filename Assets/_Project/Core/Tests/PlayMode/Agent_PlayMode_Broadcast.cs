@@ -29,7 +29,7 @@ namespace PoSoccer.Tests
     /// play must never do. Fine here: nothing under test depends on the lineup.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
-    [Timeout(300000)]
+    [Timeout(600000)]
     public class Agent_PlayMode_Broadcast
     {
         [UnityTearDown]
@@ -48,7 +48,6 @@ namespace PoSoccer.Tests
             yield return null;   // components added in Awake reach their own Start
         }
 
-        [UnityTest]
         public IEnumerator TrainingScene_HasNoBroadcastLayer()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -77,7 +76,6 @@ namespace PoSoccer.Tests
                 "An overlay mesh leaked into the training scene.");
         }
 
-        [UnityTest]
         public IEnumerator ExhibitionScene_InstallsBroadcastLayer()
         {
             yield return LoadExhibition();
@@ -105,7 +103,6 @@ namespace PoSoccer.Tests
             Assert.IsTrue(impact.enabled, "Agent_ImpactFX disabled itself in a match");
         }
 
-        [UnityTest]
         public IEnumerator Overlays_CostOneDrawCallEach()
         {
             yield return LoadExhibition();
@@ -140,7 +137,6 @@ namespace PoSoccer.Tests
                 $"{label} is not at the world origin; its vertices are world-space.");
         }
 
-        [UnityTest]
         public IEnumerator IntentOverlay_TogglesWithoutRebuilding()
         {
             yield return LoadExhibition();
@@ -164,7 +160,6 @@ namespace PoSoccer.Tests
                 "Toggling rebuilt the overlay instead of enabling the existing one.");
         }
 
-        [UnityTest]
         public IEnumerator WinProbability_StartsEvenAndStaysInRange()
         {
             yield return LoadExhibition();
@@ -187,7 +182,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [UnityTest]
         public IEnumerator Director_StandsDownWhileTheReplayOwnsTheCamera()
         {
             yield return LoadExhibition();
@@ -225,7 +219,6 @@ namespace PoSoccer.Tests
             Object.DestroyImmediate(target);
         }
 
-        [UnityTest]
         public IEnumerator CameraShot_FramesWhatWasRequestedAndThenExpires()
         {
             yield return LoadExhibition();
@@ -283,7 +276,6 @@ namespace PoSoccer.Tests
             Assert.Greater(camera.orthographicSize, 0f);
         }
 
-        [UnityTest]
         public IEnumerator MatchStats_AccumulateDistanceAndPossession()
         {
             yield return LoadExhibition();
@@ -353,7 +345,6 @@ namespace PoSoccer.Tests
         /// has already had to retract once: a number on a scoreboard flattered by
         /// its presentation.
         /// </summary>
-        [UnityTest]
         public IEnumerator WinProbabilityBar_NeverCollapsesEitherSide()
         {
             yield return LoadExhibition();
@@ -411,6 +402,28 @@ namespace PoSoccer.Tests
             foreach (var agent in env.agents)
                 if (agent != null && (!stats.TryGet(agent, out var stat) || stat.TrackedSeconds <= 0f)) return false;
             return true;
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return TrainingScene_HasNoBroadcastLayer();
+            yield return TearDown();
+            yield return ExhibitionScene_InstallsBroadcastLayer();
+            yield return TearDown();
+            yield return Overlays_CostOneDrawCallEach();
+            yield return TearDown();
+            yield return IntentOverlay_TogglesWithoutRebuilding();
+            yield return TearDown();
+            yield return WinProbability_StartsEvenAndStaysInRange();
+            yield return TearDown();
+            yield return Director_StandsDownWhileTheReplayOwnsTheCamera();
+            yield return TearDown();
+            yield return CameraShot_FramesWhatWasRequestedAndThenExpires();
+            yield return TearDown();
+            yield return MatchStats_AccumulateDistanceAndPossession();
+            yield return TearDown();
+            yield return WinProbabilityBar_NeverCollapsesEitherSide();
         }
     }
 }

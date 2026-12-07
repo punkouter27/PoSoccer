@@ -56,7 +56,6 @@ namespace PoSoccer.Tests
         static string Relative(string path) =>
             path.Substring(AssetsRoot.Length - "Assets".Length).Replace('\\', '/');
 
-        [Test]
         public void RuntimeScripts_CarryAgentSensorOrRewardPrefix()
         {
             var bad = new List<string>();
@@ -70,7 +69,6 @@ namespace PoSoccer.Tests
             Assert.That(bad, Is.Empty, "Runtime scripts must be Agent_/Sensor_/Reward_ + PascalCase:\n" + string.Join("\n", bad));
         }
 
-        [Test]
         public void EditorScripts_CarryEditorOrAgentPrefix()
         {
             var bad = new List<string>();
@@ -82,7 +80,6 @@ namespace PoSoccer.Tests
             Assert.That(bad, Is.Empty, "Editor scripts must be Editor_ + PascalCase:\n" + string.Join("\n", bad));
         }
 
-        [Test]
         public void Scenes_CarryScnPrefix()
         {
             var bad = new List<string>();
@@ -93,7 +90,6 @@ namespace PoSoccer.Tests
             Assert.That(bad, Is.Empty, "Scenes must start with SCN_:\n" + string.Join("\n", bad));
         }
 
-        [Test]
         public void Materials_CarryTypePrefix()
         {
             var bad = new List<string>();
@@ -108,7 +104,6 @@ namespace PoSoccer.Tests
             Assert.That(bad, Is.Empty, "Materials must be M_*, physics materials PM_*:\n" + string.Join("\n", bad));
         }
 
-        [Test]
         public void Folders_FollowThePoUnityLayout()
         {
             var bad = new List<string>();
@@ -141,6 +136,16 @@ namespace PoSoccer.Tests
                 }
             }
             Assert.That(bad, Is.Empty, "Folder layout violations:\n" + string.Join("\n", bad));
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RuntimeScripts_CarryAgentSensorOrRewardPrefix();
+            EditorScripts_CarryEditorOrAgentPrefix();
+            Scenes_CarryScnPrefix();
+            Materials_CarryTypePrefix();
+            Folders_FollowThePoUnityLayout();
         }
     }
 }

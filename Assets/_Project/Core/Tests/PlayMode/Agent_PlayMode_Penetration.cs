@@ -147,7 +147,6 @@ namespace PoSoccer.Tests
                 $"{label}: bodies overlapped by {worst:0.000} m");
         }
 
-        [UnityTest]
         public IEnumerator PlayerOnPlayer_HeadOnSprint_DoesNotSinkIn()
         {
             Agent_EnvController env = null;
@@ -175,7 +174,6 @@ namespace PoSoccer.Tests
             Report("player-player head-on", worst[0]);
         }
 
-        [UnityTest]
         public IEnumerator PlayerIntoBoards_AtSprint_DoesNotSinkIn()
         {
             Agent_EnvController env = null;
@@ -197,7 +195,6 @@ namespace PoSoccer.Tests
             Report("player-boards", worst[0]);
         }
 
-        [UnityTest]
         public IEnumerator BallIntoBoards_AtShotSpeed_DoesNotTunnelOrSinkIn()
         {
             Agent_EnvController env = null;
@@ -223,7 +220,6 @@ namespace PoSoccer.Tests
                 $"ball tunnelled through the boards: ended at x={local.x:0.00} m, wall at {halfX:0.00} m");
         }
 
-        [UnityTest]
         public IEnumerator BallOntoPost_AtShotSpeed_DoesNotSinkIn()
         {
             Agent_EnvController env = null;
@@ -276,6 +272,18 @@ namespace PoSoccer.Tests
                 }
             }
             return best;
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return PlayerOnPlayer_HeadOnSprint_DoesNotSinkIn();
+            yield return TearDown();
+            yield return PlayerIntoBoards_AtSprint_DoesNotSinkIn();
+            yield return TearDown();
+            yield return BallIntoBoards_AtShotSpeed_DoesNotTunnelOrSinkIn();
+            yield return TearDown();
+            yield return BallOntoPost_AtShotSpeed_DoesNotSinkIn();
         }
     }
 }

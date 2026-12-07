@@ -22,7 +22,7 @@ namespace PoSoccer.Tests
     /// play must never do; nothing under test depends on the lineup.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
-    [Timeout(300000)]
+    [Timeout(600000)]
     public class Agent_PlayMode_Gfx
     {
         [UnityTearDown]
@@ -50,7 +50,6 @@ namespace PoSoccer.Tests
             yield return null;   // components added in Awake reach their own Start
         }
 
-        [UnityTest]
         public IEnumerator TrainingScene_HasNoneOfIt()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -72,7 +71,6 @@ namespace PoSoccer.Tests
                 "A screen overlay leaked into the training scene.");
         }
 
-        [UnityTest]
         public IEnumerator ExhibitionScene_InstallsTheLayer()
         {
             yield return LoadExhibition();
@@ -90,7 +88,6 @@ namespace PoSoccer.Tests
         /// transparent full-view quad - which on a phone is real overdraw for
         /// something that is invisible 99% of a match.
         /// </summary>
-        [UnityTest]
         public IEnumerator ImpactOverlays_AreIdleUntilSomethingHappens()
         {
             yield return LoadExhibition();
@@ -126,7 +123,6 @@ namespace PoSoccer.Tests
                 "for the rest of the match.");
         }
 
-        [UnityTest]
         public IEnumerator QualityTiers_ShedInOrder()
         {
             yield return LoadExhibition();
@@ -164,7 +160,6 @@ namespace PoSoccer.Tests
         /// cannot be observed off-device, so the REQUEST is what is asserted -
         /// which is the whole reason Agent_Haptics counts them.
         /// </summary>
-        [UnityTest]
         public IEnumerator Haptics_RespectTheMute()
         {
             yield return LoadExhibition();
@@ -207,7 +202,6 @@ namespace PoSoccer.Tests
         /// checks the running panel actually has the elements, which is the half a
         /// text scan cannot prove.
         /// </summary>
-        [UnityTest]
         public IEnumerator Menu_BuildsFromItsTemplate()
         {
             // The menu restores the last lineup that was PLAYED, and PlayerPrefs
@@ -284,7 +278,6 @@ namespace PoSoccer.Tests
         /// the failure mode is silent: the setting persists, the label updates,
         /// and not one pixel changes.
         /// </summary>
-        [UnityTest]
         public IEnumerator PaletteSwitch_ReachesTheRunningPanel()
         {
             SceneManager.LoadScene("SCN_Menu");
@@ -331,7 +324,6 @@ namespace PoSoccer.Tests
         /// exactly the property a hand-edited replacement would break, and it is
         /// invisible until you have listened for several minutes.
         /// </summary>
-        [UnityTest]
         public IEnumerator MusicStems_AreLoadedAndAligned()
         {
             yield return LoadExhibition();
@@ -349,6 +341,26 @@ namespace PoSoccer.Tests
                 "The drive stem is a different length from the bed.");
             Assert.AreEqual(audio.musicBed.frequency, audio.musicDrive.frequency,
                 "The stems were rendered at different sample rates.");
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return TrainingScene_HasNoneOfIt();
+            yield return TearDown();
+            yield return ExhibitionScene_InstallsTheLayer();
+            yield return TearDown();
+            yield return ImpactOverlays_AreIdleUntilSomethingHappens();
+            yield return TearDown();
+            yield return QualityTiers_ShedInOrder();
+            yield return TearDown();
+            yield return Haptics_RespectTheMute();
+            yield return TearDown();
+            yield return Menu_BuildsFromItsTemplate();
+            yield return TearDown();
+            yield return PaletteSwitch_ReachesTheRunningPanel();
+            yield return TearDown();
+            yield return MusicStems_AreLoadedAndAligned();
         }
     }
 }

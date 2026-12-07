@@ -102,7 +102,6 @@ namespace PoSoccer.Tests
             yield return null;
         }
 
-        [UnityTest]
         public IEnumerator Gallery_BuildsOnePitchPerBrainAndDoesNotRecurse()
         {
             var roster = new List<Reward_Settings>();
@@ -123,7 +122,6 @@ namespace PoSoccer.Tests
                 "A cloned pitch kept a live Agent_Gallery.");
         }
 
-        [UnityTest]
         public IEnumerator Gallery_GivesEveryPitchADifferentBrainAndTheSameBot()
         {
             var roster = new List<Reward_Settings>();
@@ -177,7 +175,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [UnityTest]
         public IEnumerator Gallery_InstallsVisualsButNoMatchFlow()
         {
             var roster = new List<Reward_Settings>();
@@ -215,6 +212,16 @@ namespace PoSoccer.Tests
 
             Assert.AreEqual(1f, Time.timeScale, 0.0001f,
                 "Something in the gallery took hold of the clock.");
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return Gallery_BuildsOnePitchPerBrainAndDoesNotRecurse();
+            yield return TearDown();
+            yield return Gallery_GivesEveryPitchADifferentBrainAndTheSameBot();
+            yield return TearDown();
+            yield return Gallery_InstallsVisualsButNoMatchFlow();
         }
     }
 }

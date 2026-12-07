@@ -45,7 +45,6 @@ namespace PoSoccer.Tests
             return Object.FindAnyObjectByType<Agent_EnvController>();
         }
 
-        [UnityTest]
         public IEnumerator EveryControlPenaltyTerm_IsChargedOnALivePitch()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -100,7 +99,6 @@ namespace PoSoccer.Tests
             Debug.Log("[PoSoccer] " + report);
         }
 
-        [UnityTest]
         public IEnumerator BenchmarkTrainingSpeed_TimesTheLivePitch_AndRestoresTheClock()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -130,6 +128,14 @@ namespace PoSoccer.Tests
             Assert.AreEqual(scaleBefore, Time.timeScale, 1e-4f, "time scale not restored");
             Assert.AreEqual(maxDeltaBefore, Time.maximumDeltaTime, 1e-4f, "maximumDeltaTime not restored");
             Debug.Log("[PoSoccer] Benchmark: " + benchmark.Result);
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return EveryControlPenaltyTerm_IsChargedOnALivePitch();
+            yield return TearDown();
+            yield return BenchmarkTrainingSpeed_TimesTheLivePitch_AndRestoresTheClock();
         }
     }
 }

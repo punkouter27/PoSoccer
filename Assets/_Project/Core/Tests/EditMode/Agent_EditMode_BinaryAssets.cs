@@ -76,7 +76,6 @@ namespace PoSoccer.Tests
             [".fbx"] = 200,
         };
 
-        [Test]
         public void EveryLfsTrackedBinary_IsRealAndNotAPointerStub()
         {
             var offenders = new StringBuilder();
@@ -142,7 +141,6 @@ namespace PoSoccer.Tests
         /// presentation one, and because a failure here should name the
         /// consequence rather than leave it to be inferred from a path.
         /// </summary>
-        [Test]
         public void EveryDeployedBrain_IsALoadableOnnx()
         {
             string[] slots =
@@ -173,6 +171,13 @@ namespace PoSoccer.Tests
                 Assert.Greater(size, 10000,
                     $"{path} is {size} bytes - too small to be a trained policy.");
             }
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            EveryLfsTrackedBinary_IsRealAndNotAPointerStub();
+            EveryDeployedBrain_IsALoadableOnnx();
         }
     }
 }

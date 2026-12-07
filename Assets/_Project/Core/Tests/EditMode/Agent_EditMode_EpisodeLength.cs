@@ -33,7 +33,6 @@ namespace PoSoccer.Tests
             return go.AddComponent<Agent_EnvController>();
         }
 
-        [Test]
         public void WithNoTrainerAndNoOverride_TheProfileCapWins()
         {
             var env = NewEnv(out var go);
@@ -52,7 +51,6 @@ namespace PoSoccer.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
-        [Test]
         public void TheExhibitionOverride_BeatsTheProfile()
         {
             var env = NewEnv(out var go);
@@ -75,7 +73,6 @@ namespace PoSoccer.Tests
         /// to every non-training run; if it ever defaulted to a real number, eval would
         /// silently start grading on a shorter episode.
         /// </summary>
-        [Test]
         public void WithNoTrainerDriving_TheCurriculumCapIsInert()
         {
             var env = NewEnv(out var go);
@@ -99,7 +96,6 @@ namespace PoSoccer.Tests
         /// Documents the arithmetic the lever rests on, so a change to gamma or the
         /// decision period cannot quietly invalidate the reasoning in the p25 config.
         /// </summary>
-        [Test]
         public void TheDiscountArithmetic_StillFavoursShorterEpisodes()
         {
             const float gamma = 0.99f;
@@ -118,6 +114,15 @@ namespace PoSoccer.Tests
                 "Shortening to 2500 steps should buy at least three orders of magnitude " +
                 "more terminal signal; if it no longer does, gamma or the decision period " +
                 "changed and the p25 rationale needs re-deriving.");
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            WithNoTrainerAndNoOverride_TheProfileCapWins();
+            TheExhibitionOverride_BeatsTheProfile();
+            WithNoTrainerDriving_TheCurriculumCapIsInert();
+            TheDiscountArithmetic_StillFavoursShorterEpisodes();
         }
     }
 }

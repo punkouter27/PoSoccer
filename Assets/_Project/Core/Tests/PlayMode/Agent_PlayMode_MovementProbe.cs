@@ -34,7 +34,6 @@ namespace PoSoccer.Tests
         /// Pure-physics replica of the drive model (mass/damping/force only, no
         /// policy) so the body's acceleration curve is isolated from decisions.
         /// </summary>
-        [UnityTest]
         public IEnumerator Probe_A_StraightLineLocomotion()
         {
             var go = new GameObject("probe");
@@ -88,14 +87,13 @@ namespace PoSoccer.Tests
             }
             Object.Destroy(go);
             Debug.Log(sb.ToString());
-            Assert.Pass();
+            yield break;
         }
 
         /// <summary>
         /// Same chase, but forced onto the rule-based bot so the trained policy
         /// can be compared against the baseline it is supposed to beat.
         /// </summary>
-        [UnityTest]
         public IEnumerator Probe_C_ChaseEfficiency_HeuristicBot()
         {
             foreach (var a in _env.agents)
@@ -111,7 +109,6 @@ namespace PoSoccer.Tests
         /// Real decision pipeline chasing a ball: measures path efficiency and
         /// how much heading churn the tank-style steering costs.
         /// </summary>
-        [UnityTest]
         public IEnumerator Probe_B_ChaseEfficiency()
         {
             yield return RunChase("PROBE-B (as shipped)");
@@ -121,7 +118,6 @@ namespace PoSoccer.Tests
         /// Chase efficiency for the BLUE agent - the side the trained policy occupies in
         /// both training and eval. This is the honest read on "can the brain reach a ball".
         /// </summary>
-        [UnityTest]
         public IEnumerator Probe_D_ChaseEfficiency_BlueTrainedSide()
         {
             yield return RunChase("PROBE-D (blue = trained side)", Agent_Soccer.Team.Blue);
@@ -139,7 +135,6 @@ namespace PoSoccer.Tests
         /// anti-twitch reward neutralised and the chassis limit becomes the only
         /// shaping. If it now reaches the ball, jitter is the bottleneck.
         /// </summary>
-        [UnityTest]
         public IEnumerator Probe_E_ChaseEfficiency_JitterZeroed()
         {
             var mover = _env.agents.First(a => a.team == Agent_Soccer.Team.Blue);
@@ -293,6 +288,20 @@ namespace PoSoccer.Tests
             sb.AppendLine($"  [SMOOTH] actionRate={actionRate:0.000} (mean |da| per decision, 4 channels, " +
                           $"{decisions} decisions)  rmsJerk={rmsJerk:0} m/s^3  peakAccel={peakAccel:0.0} m/s^2");
             Debug.Log(sb.ToString());
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return Probe_A_StraightLineLocomotion();
+            yield return LoadScene();
+            yield return Probe_C_ChaseEfficiency_HeuristicBot();
+            yield return LoadScene();
+            yield return Probe_B_ChaseEfficiency();
+            yield return LoadScene();
+            yield return Probe_D_ChaseEfficiency_BlueTrainedSide();
+            yield return LoadScene();
+            yield return Probe_E_ChaseEfficiency_JitterZeroed();
         }
     }
 }

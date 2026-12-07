@@ -33,7 +33,6 @@ namespace PoSoccer.Tests
         const string HUD_PATH = "Assets/_Project/Data/Resources/HUD.uxml";
         const string MENU_PATH = "Assets/_Project/Data/Resources/Menu.uxml";
 
-        [Test]
         public void FontScale_MatchesTheStylesheet()
         {
             // Comments stripped for the same reason as below: the header
@@ -71,7 +70,6 @@ namespace PoSoccer.Tests
         /// caught on a device on 2026-08-29. Colours are exempt: they are not
         /// lengths and have no unit.
         /// </summary>
-        [Test]
         public void EveryLengthVariable_CarriesAUnit()
         {
             // Comments must go first. The stylesheet's own header QUOTES the bug
@@ -91,7 +89,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void HudTemplate_ContainsEveryElementTheHudBinds()
         {
             string uxml = ReadOrFail(HUD_PATH);
@@ -133,7 +130,6 @@ namespace PoSoccer.Tests
         /// with no opacity rule", which reads as the feature not working at all
         /// rather than as a missing rule.
         /// </summary>
-        [Test]
         public void EveryClassTheTemplateUses_ExistsInTheStylesheet()
         {
             string uxml = ReadOrFail(HUD_PATH);
@@ -162,7 +158,6 @@ namespace PoSoccer.Tests
         /// SCREEN - Build logs an error and returns, leaving a blank panel with
         /// no way to start a match at all.
         /// </summary>
-        [Test]
         public void MenuTemplate_ContainsEveryElementTheMenuBinds()
         {
             string uxml = ReadOrFail(MENU_PATH);
@@ -194,7 +189,6 @@ namespace PoSoccer.Tests
         /// has nothing to diff it against, and an unstyled squad card renders as
         /// a bare button with no team colour and no size.
         /// </summary>
-        [Test]
         public void EveryClassTheMenuUses_ExistsInTheStylesheet()
         {
             string uxml = ReadOrFail(MENU_PATH);
@@ -236,7 +230,6 @@ namespace PoSoccer.Tests
         /// (or none) leaves every control looking exactly as before, which is
         /// indistinguishable from the setting not being wired at all.
         /// </summary>
-        [Test]
         public void AccessibilityClasses_OverrideTheVariablesTheyClaim()
         {
             string uss = StripComments(ReadOrFail(THEME_PATH));
@@ -269,7 +262,6 @@ namespace PoSoccer.Tests
         /// it did before the fonts existed, which is the hardest kind of
         /// regression to notice. See the LFS landmine in CLAUDE.md.
         /// </summary>
-        [Test]
         public void Typefaces_ArePresentAndDeclared()
         {
             string[] fonts = { "Assets/_Project/Data/Resources/Fonts/Inter.ttf", "Assets/_Project/Data/Resources/Fonts/Oswald.ttf" };
@@ -316,6 +308,19 @@ namespace PoSoccer.Tests
         static string StripComments(string uss)
         {
             return Regex.Replace(uss, @"/\*.*?\*/", string.Empty, RegexOptions.Singleline);
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            FontScale_MatchesTheStylesheet();
+            EveryLengthVariable_CarriesAUnit();
+            HudTemplate_ContainsEveryElementTheHudBinds();
+            EveryClassTheTemplateUses_ExistsInTheStylesheet();
+            MenuTemplate_ContainsEveryElementTheMenuBinds();
+            EveryClassTheMenuUses_ExistsInTheStylesheet();
+            AccessibilityClasses_OverrideTheVariablesTheyClaim();
+            Typefaces_ArePresentAndDeclared();
         }
     }
 }

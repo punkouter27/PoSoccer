@@ -18,7 +18,6 @@ namespace PoSoccer.Tests
     {
         static bool _a, _b;
 
-        [TearDown]
         public void TearDown()
         {
             Agent_Overlays.Unregister("test-a");
@@ -31,7 +30,6 @@ namespace PoSoccer.Tests
         // Overlays
         // ------------------------------------------------------------------
 
-        [Test]
         public void Register_SameIdTwice_ReplacesRatherThanDuplicates()
         {
             int before = Agent_Overlays.Count;
@@ -44,7 +42,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("A2", Agent_Overlays.Get(Agent_Overlays.IndexOf("test-a")).Name);
         }
 
-        [Test]
         public void CycleSolo_ShowsOneOverlayAtATime_ThenNone()
         {
             var saved = SaveBuiltIns();
@@ -81,7 +78,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void CycleSolo_FromSeveralOn_ClearsThemFirst()
         {
             var saved = SaveBuiltIns();
@@ -107,7 +103,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void UnavailableOverlays_AreSkippedByTheCycler()
         {
             var saved = SaveBuiltIns();
@@ -127,7 +122,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void TheBuiltInOverlays_AreRegistered()
         {
             foreach (string id in new[]
@@ -147,7 +141,6 @@ namespace PoSoccer.Tests
         /// no ScrollView, and the OVERLAYS tab has a button per registered overlay
         /// (up to its fifteen-slot capacity).
         /// </summary>
-        [Test]
         public void EveryTab_FitsTheFixedBody_WithoutScrolling()
         {
             var host = new VisualElement();
@@ -175,7 +168,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(expected, buttons, "The OVERLAYS tab does not list every registered overlay.");
         }
 
-        [Test]
         public void RegisterSwitch_AppearsOnItsTab()
         {
             bool value = false;
@@ -191,7 +183,6 @@ namespace PoSoccer.Tests
             Assert.IsTrue(found, "A registered switch did not appear on its tab.");
         }
 
-        [Test]
         public void TheTabs_AreMatchViewOverlaysAudio()
         {
             var host = new VisualElement();
@@ -206,7 +197,6 @@ namespace PoSoccer.Tests
         // Build stamp
         // ------------------------------------------------------------------
 
-        [Test]
         public void BuildStamp_IsYYMMDD()
         {
             Assert.AreEqual("261107", Agent_BuildStamp.Format(new System.DateTime(2026, 11, 7)));
@@ -223,7 +213,6 @@ namespace PoSoccer.Tests
         /// does not reference, so its format string is checked in the source.
         /// The two must agree or a player shows "nodate".
         /// </summary>
-        [Test]
         public void TheBuildStepWriter_UsesTheSameFormat()
         {
             string path = Path.Combine(Application.dataPath, "_Project", "Core", "Editor", "Editor_BuildStamp.cs");
@@ -258,6 +247,27 @@ namespace PoSoccer.Tests
             Agent_StaminaRing.Visible = saved[5];
             Agent_PassLanes.Visible = saved[6];
             Agent_BrainCam.SaliencyEnabled = saved[7];
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(Register_SameIdTwice_ReplacesRatherThanDuplicates);
+            RunSubtest(CycleSolo_ShowsOneOverlayAtATime_ThenNone);
+            RunSubtest(CycleSolo_FromSeveralOn_ClearsThemFirst);
+            RunSubtest(UnavailableOverlays_AreSkippedByTheCycler);
+            RunSubtest(TheBuiltInOverlays_AreRegistered);
+            RunSubtest(EveryTab_FitsTheFixedBody_WithoutScrolling);
+            RunSubtest(RegisterSwitch_AppearsOnItsTab);
+            RunSubtest(TheTabs_AreMatchViewOverlaysAudio);
+            RunSubtest(BuildStamp_IsYYMMDD);
+            RunSubtest(TheBuildStepWriter_UsesTheSameFormat);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            try { body(); }
+            finally { TearDown(); }
         }
     }
 }

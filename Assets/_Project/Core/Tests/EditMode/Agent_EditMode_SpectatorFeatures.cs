@@ -20,13 +20,11 @@ namespace PoSoccer.Tests
     /// </summary>
     public sealed class Agent_EditMode_SpectatorFeatures
     {
-        [TearDown]
         public void TearDown()
         {
             Agent_Weather.CurrentCondition = Agent_Weather.Condition.Dry;
         }
 
-        [Test]
         public void Tween_SpringFloat_ConvergesToTarget()
         {
             var spring = new Agent_Tween.SpringFloat(0f);
@@ -41,7 +39,6 @@ namespace PoSoccer.Tests
             Assert.Greater(Agent_Tween.EaseOutBack(0.5f), 0.5f);
         }
 
-        [Test]
         public void Tween_SpringFloat_StaysStableOnSlowFrames()
         {
             // The goal-post shake (omega 38, zeta 0.25) after a hit, on a machine running at 20 fps:
@@ -57,7 +54,6 @@ namespace PoSoccer.Tests
             Assert.Less(v.Value.magnitude, 0.01f);
         }
 
-        [Test]
         public void Art_SportsProps_ShareSingleAtlasPage()
         {
             Sprite cleat = Agent_Art.Cleat(0.28f);
@@ -72,7 +68,6 @@ namespace PoSoccer.Tests
             Assert.AreSame(Agent_Art.Page, glove.texture);
         }
 
-        [Test]
         public void Faces_GazeAndMicroExpressions_ClampAndScaleCleanly()
         {
             // Looking 90 degrees to the left (-rightAxis) should clamp at +MAX_GAZE_DEG (22 deg).
@@ -86,7 +81,6 @@ namespace PoSoccer.Tests
             Assert.Less(flinchScale.y, 1f);
         }
 
-        [Test]
         public void Limbs_KickSwingAndGoalieDive_FollowBiomechanics()
         {
             // Pre-contact wind-up pulls the kicking foot back (< 0).
@@ -113,7 +107,6 @@ namespace PoSoccer.Tests
             Assert.Greater(dive.y, 0.05f);
         }
 
-        [Test]
         public void GoalFrame_SpringVerletNet_DeformsAndPinsPosts()
         {
             float[] disp = new float[Agent_GoalFrame.NET_NODES];
@@ -133,7 +126,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0f, disp[disp.Length / 2], 0.02f, "Net should settle back to rest after damping.");
         }
 
-        [Test]
         public void BallHeight_VerticalSolver_LoftsBouncesAndSettles()
         {
             float height = 0f;
@@ -150,7 +142,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0f, height, 0.01f, "Ball should settle back onto the turf.");
         }
 
-        [Test]
         public void Weather_MultipliersAndOpenMeteoParser_MapCorrectly()
         {
             Assert.AreEqual(1.00f, Agent_Weather.TractionMultiplier(Agent_Weather.Condition.Dry), 1e-4f);
@@ -169,7 +160,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(11.5f, temp, 0.01f);
         }
 
-        [Test]
         public void VoiceSynth_RenderCommentaryAndWavEncoder_ProduceValidData()
         {
             float[] samples = Agent_VoiceSynth.RenderCommentary("WHAT A STRIKE!", 0.95f);
@@ -188,7 +178,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual((byte)'E', wav[11]);
         }
 
-        [Test]
         public void Sidelines_LinesmanAndCoach_StayInAssignedZones()
         {
             float northY = 1f, velN = 0f;
@@ -208,7 +197,6 @@ namespace PoSoccer.Tests
             Assert.Greater(redCoach.y, 0f, "Red coach stays in Red's half.");
         }
 
-        [Test]
         public void HumanController_ScreenRelativeSteering_AlignsDriveAndTurn()
         {
             // Idle input -> zero actions.
@@ -231,7 +219,6 @@ namespace PoSoccer.Tests
             Assert.Greater(leftWhileUp.z, 0.5f, "Turn channel should steer counter-clockwise toward +X=left.");
         }
 
-        [Test]
         public void HumanController_KickImpulse_StrikesInAimedDirectionWithinRadius()
         {
             Vector2 playerPos = Vector2.zero;
@@ -250,7 +237,6 @@ namespace PoSoccer.Tests
             Assert.Greater(nearImpulse.y, 0.5f, "Kick should drive the ball forward.");
         }
 
-        [Test]
         public void HumanController_ProfileAndMatchSetup_LocksToBlueSlotZero()
         {
             var profile = Agent_HumanController.GetOrCreateProfile();
@@ -282,6 +268,30 @@ namespace PoSoccer.Tests
             {
                 Agent_MatchSetup.Clear();
             }
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(Tween_SpringFloat_ConvergesToTarget);
+            RunSubtest(Tween_SpringFloat_StaysStableOnSlowFrames);
+            RunSubtest(Art_SportsProps_ShareSingleAtlasPage);
+            RunSubtest(Faces_GazeAndMicroExpressions_ClampAndScaleCleanly);
+            RunSubtest(Limbs_KickSwingAndGoalieDive_FollowBiomechanics);
+            RunSubtest(GoalFrame_SpringVerletNet_DeformsAndPinsPosts);
+            RunSubtest(BallHeight_VerticalSolver_LoftsBouncesAndSettles);
+            RunSubtest(Weather_MultipliersAndOpenMeteoParser_MapCorrectly);
+            RunSubtest(VoiceSynth_RenderCommentaryAndWavEncoder_ProduceValidData);
+            RunSubtest(Sidelines_LinesmanAndCoach_StayInAssignedZones);
+            RunSubtest(HumanController_ScreenRelativeSteering_AlignsDriveAndTurn);
+            RunSubtest(HumanController_KickImpulse_StrikesInAimedDirectionWithinRadius);
+            RunSubtest(HumanController_ProfileAndMatchSetup_LocksToBlueSlotZero);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            try { body(); }
+            finally { TearDown(); }
         }
     }
 }

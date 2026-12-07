@@ -13,7 +13,6 @@ namespace PoSoccer.Tests
     {
         const string BOT_PROFILE_PATH = "Assets/_Project/RL_Models/Bot_v01/Reward_BOT.asset";
 
-        [Test]
         public void BotProfile_ExistsAtTheGuidStableSlot()
         {
             var profile = AssetDatabase.LoadAssetAtPath<Reward_Settings>(BOT_PROFILE_PATH);
@@ -21,13 +20,19 @@ namespace PoSoccer.Tests
             Assert.AreEqual("BOT", profile.playerName);
         }
 
-        [Test]
         public void BotProfile_NeverCarriesABrainModel()
         {
             var profile = AssetDatabase.LoadAssetAtPath<Reward_Settings>(BOT_PROFILE_PATH);
             Assert.IsNotNull(profile);
             Assert.IsNull(profile.brainModel,
                 "Reward_BOT must stay brainless: it is the rule-based baseline trained brains are measured against");
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            BotProfile_ExistsAtTheGuidStableSlot();
+            BotProfile_NeverCarriesABrainModel();
         }
     }
 }

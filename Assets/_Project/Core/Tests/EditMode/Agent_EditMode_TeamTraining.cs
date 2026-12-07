@@ -23,7 +23,6 @@ namespace PoSoccer.Tests
     /// </summary>
     public sealed class Agent_EditMode_TeamTraining
     {
-        [Test]
         public void SquadPattern_ParsesSingleAndCycledSizes()
         {
             CollectionAssert.AreEqual(new[] { 2 }, Agent_EnvController.ParseSquadPattern("2"));
@@ -31,13 +30,6 @@ namespace PoSoccer.Tests
             CollectionAssert.AreEqual(new[] { 1, 2 }, Agent_EnvController.ParseSquadPattern(" 1 , 2 "));
         }
 
-        [TestCase("")]
-        [TestCase("   ")]
-        [TestCase("two")]
-        [TestCase("0")]
-        [TestCase("1,,2")]
-        [TestCase("-1")]
-        [TestCase("11")]
         public void SquadPattern_RejectsAnythingMalformed(string raw)
         {
             Assert.IsNull(Agent_EnvController.ParseSquadPattern(raw),
@@ -45,7 +37,6 @@ namespace PoSoccer.Tests
                 "multi-hour run on a lineup nobody asked for reads exactly like a real result.");
         }
 
-        [Test]
         public void SquadForPitch_CyclesThePatternOverTheGrid()
         {
             int[] pattern = { 1, 2 };
@@ -64,18 +55,12 @@ namespace PoSoccer.Tests
         static readonly Vector2 OwnGoal = new(0f, -27f);
         static readonly Vector2 OppGoal = new(0f, 27f);
 
-        [TestCase(1, false, 0)]
-        [TestCase(2, false, 1)]   // attacker + defender: no keeper with only two
-        [TestCase(3, true, 1)]    // goalie + defender + attacker
-        [TestCase(4, true, 1)]    // goalie + defender + 2 attackers
-        [TestCase(5, true, 2)]    // goalie + 2 defenders + 2 attackers
         public void SquadSize_DecidesGoalieAndDefenderCount(int size, bool goalie, int defenders)
         {
             Assert.AreEqual(goalie, Agent_TeamRoles.HasGoalie(size));
             Assert.AreEqual(defenders, Agent_TeamRoles.DefenderCount(size));
         }
 
-        [Test]
         public void GoalieSpot_StaysInFrontOfTheLine_AndInsideTheMouth()
         {
             const float goalWidth = 6f;
@@ -91,14 +76,12 @@ namespace PoSoccer.Tests
             Assert.Greater(flat.y, OwnGoal.y);
         }
 
-        [Test]
         public void Goalie_RushesOnlyForABallNearItsGoal()
         {
             Assert.IsTrue(Agent_TeamRoles.GoalieShouldRush(new Vector2(0f, -24f), OwnGoal));
             Assert.IsFalse(Agent_TeamRoles.GoalieShouldRush(new Vector2(0f, 0f), OwnGoal));
         }
 
-        [Test]
         public void DefenderSpot_SitsBetweenOwnGoalAndBall()
         {
             var ball = new Vector2(0f, 10f);
@@ -115,7 +98,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(Agent_TeamRoles.DEFENDER_SPREAD, Vector2.Distance(left, right), 1e-3f);
         }
 
-        [Test]
         public void SupportSpot_IsAheadOfTheBall_OnTheOpenFlank()
         {
             var ball = new Vector2(6f, 0f);   // ball on the right
@@ -127,7 +109,6 @@ namespace PoSoccer.Tests
             Assert.Greater(second.x, ball.x, "A second support attacker takes the other flank.");
         }
 
-        [Test]
         public void EverySpot_StaysInsideThePitch()
         {
             var corner = new Vector2(17.5f, 26.5f);
@@ -145,7 +126,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void SpacingPenalty_IsZeroOutsideTheRadius_AndLinearInside()
         {
             const float scale = 0.00005f;
@@ -196,6 +176,26 @@ namespace PoSoccer.Tests
                         $"which outweighs conceding (-{conceding}). Lower it.");
                 }
             }
+        }
+
+        [Test]
+        public void PureTeamTrainingChecks()
+        {
+            SquadPattern_ParsesSingleAndCycledSizes();
+            foreach (string raw in new[] { "", "   ", "two", "0", "1,,2", "-1", "11" })
+                SquadPattern_RejectsAnythingMalformed(raw);
+            SquadForPitch_CyclesThePatternOverTheGrid();
+            SquadSize_DecidesGoalieAndDefenderCount(1, false, 0);
+            SquadSize_DecidesGoalieAndDefenderCount(2, false, 1);
+            SquadSize_DecidesGoalieAndDefenderCount(3, true, 1);
+            SquadSize_DecidesGoalieAndDefenderCount(4, true, 1);
+            SquadSize_DecidesGoalieAndDefenderCount(5, true, 2);
+            GoalieSpot_StaysInFrontOfTheLine_AndInsideTheMouth();
+            Goalie_RushesOnlyForABallNearItsGoal();
+            DefenderSpot_SitsBetweenOwnGoalAndBall();
+            SupportSpot_IsAheadOfTheBall_OnTheOpenFlank();
+            EverySpot_StaysInsideThePitch();
+            SpacingPenalty_IsZeroOutsideTheRadius_AndLinearInside();
         }
     }
 }

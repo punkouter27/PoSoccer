@@ -25,7 +25,6 @@ namespace PoSoccer.Tests
         static readonly Vector2 Goal = new(0f, 27f);
         const float Bounce = 0.85f;
 
-        [Test]
         public void TheBenchmarkBot_IsWhatAnUnsetVariableMeans()
         {
             string before = Environment.GetEnvironmentVariable(Agent_RunConfig.BOT_VERSION);
@@ -50,7 +49,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void ABankShot_LandsOnTheGoal()
         {
             Vector2 ball = new(2f, 8f);
@@ -74,7 +72,6 @@ namespace PoSoccer.Tests
                 "the bounce is on a flat wall, clear of the corner arcs");
         }
 
-        [Test]
         public void NoBankShot_WhenTheLaneIsOpen()
         {
             Vector2 ball = new(2f, 8f);
@@ -84,7 +81,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(Goal, aim, "with no bank on, the aim is left on the goal");
         }
 
-        [Test]
         public void NoBankShot_FromPointBlankOrFromTheOtherEnd()
         {
             Vector2 near = new(0f, 23f);
@@ -96,7 +92,6 @@ namespace PoSoccer.Tests
                 WallHalf, Bounce, out _), "beyond the maximum range the ball would die");
         }
 
-        [Test]
         public void AStillBall_IsInterceptedWhereItLies()
         {
             Vector2 ball = new(6f, 3f);
@@ -106,7 +101,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(ball.y, point.y, 1e-3f);
         }
 
-        [Test]
         public void AMovingBall_IsLed()
         {
             // Ball 10 m to the right, crossing upfield at 5 m/s.
@@ -119,7 +113,6 @@ namespace PoSoccer.Tests
             Assert.Greater(point.y, 2f, "the meeting point is ahead of the ball, not on it");
         }
 
-        [Test]
         public void TheIntercept_StaysInsideTheWalls()
         {
             // Ball about to hit the right wall at 10 m/s; the chaser is far away, so the
@@ -130,6 +123,18 @@ namespace PoSoccer.Tests
 
             Assert.LessOrEqual(point.x, WallHalf.x + 1e-3f);
             Assert.Less(point.x, 17f, "after the bounce the ball is travelling back infield");
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            TheBenchmarkBot_IsWhatAnUnsetVariableMeans();
+            ABankShot_LandsOnTheGoal();
+            NoBankShot_WhenTheLaneIsOpen();
+            NoBankShot_FromPointBlankOrFromTheOtherEnd();
+            AStillBall_IsInterceptedWhereItLies();
+            AMovingBall_IsLed();
+            TheIntercept_StaysInsideTheWalls();
         }
     }
 }

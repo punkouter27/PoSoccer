@@ -34,7 +34,6 @@ namespace PoSoccer.Tests
             for (int i = 0; i < n; i++) yield return null;
         }
 
-        [UnityTest]
         public IEnumerator EveryAgent_HasExactlyOneSensorPerBatteryEntry()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -56,7 +55,6 @@ namespace PoSoccer.Tests
         /// The case that actually failed: a pitch cloned after its agents have
         /// already built their sensors, exactly as Agent_TrainingGrid does.
         /// </summary>
-        [UnityTest]
         public IEnumerator ClonedPitch_DoesNotDoubleUpSensors()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -90,6 +88,13 @@ namespace PoSoccer.Tests
             }
 
             Object.Destroy(clone);
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return EveryAgent_HasExactlyOneSensorPerBatteryEntry();
+            yield return ClonedPitch_DoesNotDoubleUpSensors();
         }
     }
 }

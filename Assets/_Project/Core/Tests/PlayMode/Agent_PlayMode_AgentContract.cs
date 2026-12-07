@@ -37,7 +37,6 @@ namespace PoSoccer.Tests
         /// The headline phase-10 defect: "Sensor_Opponents" detected tag "Agent",
         /// which both teams carried, so it could not distinguish friend from foe.
         /// </summary>
-        [UnityTest]
         public IEnumerator OpponentSensor_DetectsOnlyTheOpposingTeam()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -104,7 +103,6 @@ namespace PoSoccer.Tests
         /// Wear must reset every episode under a trainer. Serialized false in both
         /// scenes, it pinned the agent at the wear floor within ~1% of a run.
         /// </summary>
-        [UnityTest]
         public IEnumerator StaminaWear_ResetsPerEpisodeInHeadlessRuns()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -138,7 +136,6 @@ namespace PoSoccer.Tests
                 "Episode did not start with a full tank");
         }
 
-        [UnityTest]
         public IEnumerator WallKick_IsObservable()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -157,7 +154,6 @@ namespace PoSoccer.Tests
                 "CollectObservations wrote a different number of floats than it declares");
         }
 
-        [UnityTest]
         public IEnumerator Contact_StaggerIsPresentAndBounded()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -168,6 +164,18 @@ namespace PoSoccer.Tests
                 "Agents have no Agent_Contact - player collisions produce no physical response");
             Assert.AreEqual(1f, contact.DriveAuthority, 1e-4f, "Agent started staggered");
             Assert.IsFalse(contact.IsStaggered);
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return OpponentSensor_DetectsOnlyTheOpposingTeam();
+            yield return TearDown();
+            yield return StaminaWear_ResetsPerEpisodeInHeadlessRuns();
+            yield return TearDown();
+            yield return WallKick_IsObservable();
+            yield return TearDown();
+            yield return Contact_StaggerIsPresentAndBounded();
         }
     }
 }

@@ -129,7 +129,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [UnityTest]
         public IEnumerator FullLoop_MenuToMatchToWinToRematch()
         {
             // ---------- 1. Menu ----------
@@ -268,7 +267,6 @@ namespace PoSoccer.Tests
         /// so a leaked holder anywhere presents to the player as a hung game with
         /// no error in the console.
         /// </summary>
-        [UnityTest]
         public IEnumerator MatchScene_NeverLeavesTheClockStopped()
         {
             SceneManager.LoadScene("SCN_Exhibition");
@@ -311,7 +309,6 @@ namespace PoSoccer.Tests
         /// reach the ball, an episode terminates ON ITS OWN, and the pitch resets
         /// and keeps stepping afterwards.
         /// </summary>
-        [UnityTest]
         public IEnumerator Match_ProgressesUnderRealPlay()
         {
             SceneManager.LoadScene("SCN_Menu");
@@ -392,7 +389,6 @@ namespace PoSoccer.Tests
         /// manual step guarding a dead end. Agent_Presentation.EnsureChrome now
         /// guarantees it; this is the assertion that keeps it guaranteed.
         /// </summary>
-        [UnityTest]
         public IEnumerator EveryPlayerFacingScene_CanBeLeftAgain()
         {
             SceneManager.LoadScene("SCN_Menu");
@@ -425,7 +421,6 @@ namespace PoSoccer.Tests
         /// remembered to Clear() first - an invariant held by two call sites
         /// agreeing, whose failure mode is PLAY silently opening the gallery.
         /// </summary>
-        [UnityTest]
         public IEnumerator ReturningToTheMenu_ClearsTheLaunchFlags()
         {
             Agent_MatchSetup.Clear();
@@ -440,6 +435,20 @@ namespace PoSoccer.Tests
                 "the checkpoint grid instead of a match.");
             Assert.IsFalse(Agent_MatchSetup.Applied,
                 "The menu inherited a stale lineup rather than starting from nothing chosen.");
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return FullLoop_MenuToMatchToWinToRematch();
+            yield return TearDown();
+            yield return MatchScene_NeverLeavesTheClockStopped();
+            yield return TearDown();
+            yield return Match_ProgressesUnderRealPlay();
+            yield return TearDown();
+            yield return EveryPlayerFacingScene_CanBeLeftAgain();
+            yield return TearDown();
+            yield return ReturningToTheMenu_ClearsTheLaunchFlags();
         }
     }
 }

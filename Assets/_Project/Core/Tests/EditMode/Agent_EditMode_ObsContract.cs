@@ -29,7 +29,6 @@ namespace PoSoccer.Tests
             Sensor_Vision.TotalRayObservationSize
             + Agent_Soccer.BaseObservationSize * Agent_Soccer.StackedObservations;
 
-        [Test]
         public void RuntimeObservationContract_IsTheDocumentedSize()
         {
             // Pins the arithmetic the docs quote, so a silent drift in either half
@@ -50,7 +49,6 @@ namespace PoSoccer.Tests
                 "with this test about what a compatible brain looks like.");
         }
 
-        [Test]
         public void EveryAssignedBrain_MatchesTheRuntimeObservationContract()
         {
             string[] guids = AssetDatabase.FindAssets("t:Reward_Settings");
@@ -108,7 +106,6 @@ namespace PoSoccer.Tests
             Assert.That(checkedCount, Is.GreaterThanOrEqualTo(0));
         }
 
-        [Test]
         public void NoSceneReferencesAnIncompatibleBrain()
         {
             // Profiles are only half the story: BehaviorParameters.m_Model is serialized
@@ -157,6 +154,14 @@ namespace PoSoccer.Tests
                     "the affected agents via MCP manage_gameobject (UNITY_RULES: scenes are edited " +
                     "through MCP only), or retrain against the current contract.\n" + failures);
             }
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RuntimeObservationContract_IsTheDocumentedSize();
+            EveryAssignedBrain_MatchesTheRuntimeObservationContract();
+            NoSceneReferencesAnIncompatibleBrain();
         }
     }
 }

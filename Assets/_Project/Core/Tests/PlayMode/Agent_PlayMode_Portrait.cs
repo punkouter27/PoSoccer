@@ -19,7 +19,7 @@ namespace PoSoccer.Tests
     /// not on the absence of an error.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
-    [Timeout(300000)]
+    [Timeout(600000)]
     public class Agent_PlayMode_Portrait
     {
         [UnityTearDown]
@@ -46,7 +46,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void Orientation_IsLockedToUprightPortrait()
         {
             // A fixed default orientation means autorotation never runs, so the
@@ -87,7 +86,6 @@ namespace PoSoccer.Tests
         ///    fixed-extent test cannot see. 1v1 and 10v10 clamp to opposite ends of
         ///    [MIN_WIDTH, MAX_WIDTH] and are the two cases most likely to break.
         /// </summary>
-        [Test]
         public void WideShot_KeepsThePitchFilledOnEveryShippedAspectAndSquadSize()
         {
             const float EDGE = Agent_CameraFollow.DEFAULT_EDGE_MARGIN;
@@ -123,7 +121,6 @@ namespace PoSoccer.Tests
         /// version failed, and it failed silently - nothing threw, the pitch just
         /// shrank on precisely the phones this game targets.
         /// </summary>
-        [Test]
         public void WideShot_IsHeightBound_WhereverTheScreenIsTallEnough()
         {
             Vector2 padded = Agent_PitchSizing.HalfExtentsFor(2, 2)
@@ -139,7 +136,6 @@ namespace PoSoccer.Tests
         }
 
         /// <summary>A camera reporting no aspect yet must not divide by ~zero.</summary>
-        [Test]
         public void WideShot_FallsBackToPortraitWhenTheAspectIsNotReadyYet()
         {
             Vector2 padded = Agent_PitchSizing.HalfExtentsFor(2, 2) + Vector2.one * 0.5f;
@@ -168,7 +164,6 @@ namespace PoSoccer.Tests
         /// asserts the property that actually matters: the pitch fits in the part of
         /// the screen you can see through.
         /// </summary>
-        [Test]
         public void WideShot_FitsThePitchInsideTheClearBand_AtEveryPlausibleHudInset()
         {
             const float EDGE = Agent_CameraFollow.DEFAULT_EDGE_MARGIN;
@@ -215,7 +210,6 @@ namespace PoSoccer.Tests
         /// arithmetic assertion still passes), and the camera's own wide shot clears
         /// them on the real scene at the real aspect.
         /// </summary>
-        [UnityTest]
         public IEnumerator TheCamerasWideShot_ClearsTheMeasuredHudBands()
         {
             SceneManager.LoadScene("SCN_Exhibition");
@@ -249,7 +243,6 @@ namespace PoSoccer.Tests
                 $"{hud.TopBandFraction:P0} top / {hud.BottomBandFraction:P0} bottom.");
         }
 
-        [UnityTest]
         public IEnumerator Pause_HoldsAndReleasesTheClock()
         {
             SceneManager.LoadScene("SCN_Exhibition");
@@ -279,7 +272,6 @@ namespace PoSoccer.Tests
         /// something else already owns the clock, pausing and resuming must not
         /// hand it back underneath that other holder.
         /// </summary>
-        [UnityTest]
         public IEnumerator Pause_DoesNotStealTheClockFromTheCountdown()
         {
             SceneManager.LoadScene("SCN_Exhibition");
@@ -302,7 +294,6 @@ namespace PoSoccer.Tests
                 "Held by: " + Agent_TimeFreeze.DescribeHolders());
         }
 
-        [UnityTest]
         public IEnumerator Menu_HasASoundToggle()
         {
             SceneManager.LoadScene("SCN_Menu");
@@ -321,7 +312,6 @@ namespace PoSoccer.Tests
                 "which you cannot open without starting one.");
         }
 
-        [UnityTest]
         public IEnumerator Telemetry_SitsInsideTheSafeArea()
         {
             SceneManager.LoadScene("SCN_Exhibition");
@@ -360,7 +350,6 @@ namespace PoSoccer.Tests
         /// setting `height` under the minimum - which is exactly how three of the
         /// four cases above happened.
         /// </summary>
-        [UnityTest]
         public IEnumerator EveryTappableButton_MeetsTheTouchTargetMinimum()
         {
             // The ERGONOMIC floor - Android's 48dp at this reference width. It is
@@ -416,7 +405,6 @@ namespace PoSoccer.Tests
         /// column that was already full, and the honest failure mode is PLAY
         /// sliding off the bottom of the safe area where nothing reports it.
         /// </summary>
-        [UnityTest]
         public IEnumerator Menu_FitsWithinTheSafeArea()
         {
             SceneManager.LoadScene("SCN_Menu");
@@ -468,7 +456,6 @@ namespace PoSoccer.Tests
         /// it. If it ever becomes permanent, this test starts failing, which is
         /// the correct outcome: that would be a new decision.
         /// </summary>
-        [UnityTest]
         public IEnumerator NoPrimaryScreen_RequiresVerticalScrolling()
         {
             foreach (string scene in new[] { "SCN_Menu", "SCN_Exhibition" })
@@ -518,7 +505,6 @@ namespace PoSoccer.Tests
         /// doing its job, while anything past the left or right edge is clipped
         /// on every device regardless of animation state.
         /// </summary>
-        [UnityTest]
         public IEnumerator EveryVisibleLabelAndButton_StaysInsideItsPanel()
         {
             const float SLACK = 2f;   // sub-pixel rounding in resolved layout
@@ -603,7 +589,6 @@ namespace PoSoccer.Tests
         /// View has, by the test below. Between them: the numbers are right at
         /// every aspect, and the layout obeys the numbers.
         /// </summary>
-        [Test]
         public void SafeAreaInsets_LandInPanelUnits_OnEveryTallScreen()
         {
             const float REFERENCE_WIDTH = 1080f;   // the shared PanelSettings, match-width
@@ -666,7 +651,6 @@ namespace PoSoccer.Tests
         /// (an idle toast, the back hint) are skipped: they are laid out but not
         /// drawn, and the full-bleed letterbox is a VisualElement, not text.
         /// </summary>
-        [UnityTest]
         public IEnumerator EveryScreen_StaysInsideASimulatedNotch_AndOffTheScoreboard()
         {
             float topInset = Mathf.Round(Screen.height * 0.045f);
@@ -819,7 +803,6 @@ namespace PoSoccer.Tests
         /// that did not shrink would keep the pitch framed around a strip nobody
         /// can see.
         /// </summary>
-        [UnityTest]
         public IEnumerator BroadcastReadouts_AreOneSwitch_AndGiveTheirHeightBack()
         {
             bool previous = Agent_HUD.BroadcastEnabled;
@@ -1036,6 +1019,43 @@ namespace PoSoccer.Tests
             var menu = Object.FindAnyObjectByType<Agent_MainMenu>();
             Assert.IsNotNull(menu, "SCN_Menu has no Agent_MainMenu");
             return menu.GetComponent<UIDocument>().rootVisualElement;
+        }
+
+        [Test]
+        public void AllUnitChecks()
+        {
+            Orientation_IsLockedToUprightPortrait();
+            WideShot_KeepsThePitchFilledOnEveryShippedAspectAndSquadSize();
+            WideShot_IsHeightBound_WhereverTheScreenIsTallEnough();
+            WideShot_FallsBackToPortraitWhenTheAspectIsNotReadyYet();
+            WideShot_FitsThePitchInsideTheClearBand_AtEveryPlausibleHudInset();
+            SafeAreaInsets_LandInPanelUnits_OnEveryTallScreen();
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return TheCamerasWideShot_ClearsTheMeasuredHudBands();
+            yield return TearDown();
+            yield return Pause_HoldsAndReleasesTheClock();
+            yield return TearDown();
+            yield return Pause_DoesNotStealTheClockFromTheCountdown();
+            yield return TearDown();
+            yield return Menu_HasASoundToggle();
+            yield return TearDown();
+            yield return Telemetry_SitsInsideTheSafeArea();
+            yield return TearDown();
+            yield return EveryTappableButton_MeetsTheTouchTargetMinimum();
+            yield return TearDown();
+            yield return Menu_FitsWithinTheSafeArea();
+            yield return TearDown();
+            yield return NoPrimaryScreen_RequiresVerticalScrolling();
+            yield return TearDown();
+            yield return EveryVisibleLabelAndButton_StaysInsideItsPanel();
+            yield return TearDown();
+            yield return EveryScreen_StaysInsideASimulatedNotch_AndOffTheScoreboard();
+            yield return TearDown();
+            yield return BroadcastReadouts_AreOneSwitch_AndGiveTheirHeightBack();
         }
     }
 }

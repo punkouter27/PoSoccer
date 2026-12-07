@@ -32,7 +32,6 @@ namespace PoSoccer.Tests
 
         // -- Bracket -----------------------------------------------------------
 
-        [Test]
         public void FourEntrants_GetByesToTheSemis_TopSeedsMeetLast()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "A", "B", "C", "D" });
@@ -50,7 +49,6 @@ namespace PoSoccer.Tests
             CollectionAssert.AreEquivalent(new[] { "AD", "BC" }, pairings, "seed 1 meets seed 4, seed 2 meets seed 3");
         }
 
-        [Test]
         public void PlayingEveryMatch_CrownsOneChampion()
         {
             var names = new List<string>();
@@ -70,7 +68,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("P0", bracket.Champion, "seed 1 sits top-left and won every match");
         }
 
-        [Test]
         public void ThreeEntrants_PlayTwoMatches()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "A", "B", "C" });
@@ -84,7 +81,6 @@ namespace PoSoccer.Tests
             Assert.IsTrue(bracket.Finished);
         }
 
-        [Test]
         public void OneEntrant_IsChampionWithoutPlaying_NoEntrantsIsNobody()
         {
             var solo = Agent_Bracket.Seeded(new List<string> { "SOLO" });
@@ -97,7 +93,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(Agent_Bracket.BYE, empty.Champion);
         }
 
-        [Test]
         public void Record_RejectsAStrangerAndASecondResult()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "A", "B" });
@@ -108,7 +103,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("B", bracket.Champion);
         }
 
-        [Test]
         public void Bracket_SurvivesJsonRoundTrip()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "A", "B", "C", "D", "E" });
@@ -121,7 +115,6 @@ namespace PoSoccer.Tests
             CollectionAssert.AreEqual(bracket.winners, copy.winners);
         }
 
-        [Test]
         public void FourSlotBracket_IsSemisThenFinal()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "T1", "T2", "T3", "T4" }, 4);
@@ -143,7 +136,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0, firstRound, "seeds 2 and 3 meet in a semi; seed 1 has the bye");
         }
 
-        [Test]
         public void SixteenSlotNames_MatchTheOldFixedBracket()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "A", "B" });
@@ -153,7 +145,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("FINAL", bracket.RoundName(3));
         }
 
-        [Test]
         public void OldSave_WithoutASize_ReadsAsSixteen()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "A", "B", "C" });
@@ -165,7 +156,6 @@ namespace PoSoccer.Tests
 
         // -- Tournament standard (2026-11-22) ------------------------------------
 
-        [Test]
         public void Standard_SixteenSeeds_PairInTheStandardOrder()
         {
             var names = new List<string>();
@@ -182,7 +172,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void Standard_ByesTakeTheBottomSeeds_AndTheirOpponentsAdvanceUnfought()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "A", "B", "C", "D", "E" });
@@ -197,7 +186,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("BYE", bracket.ScoreOf(0, 0));
         }
 
-        [Test]
         public void Standard_ByeVersusBye_SendsAByeOn()
         {
             var bracket = Agent_Bracket.Seeded(new List<string> { "A", "B" });
@@ -208,7 +196,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(3, round, "seeds 1 and 2 are walked through to the final");
         }
 
-        [Test]
         public void Standard_ADraw_GoesToTheHigherSeed()
         {
             var names = new List<string>();
@@ -224,7 +211,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("S8", bracket.HigherSeed(1, 0), "seed 8 outranks seed 16");
         }
 
-        [Test]
         public void Standard_EmptySlotsDisplayAsBYE()
         {
             Assert.AreEqual("BYE", Agent_Bracket.BYE_LABEL);
@@ -232,7 +218,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("MATT", Agent_Bracket.Display("MATT"));
         }
 
-        [Test]
         public void Standard_EloStartsAt1000_WithK32()
         {
             Assert.AreEqual(1000f, Agent_Elo.START_RATING);
@@ -240,7 +225,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(Agent_Elo.START_RATING, Agent_Elo.RatingOf("NOBODY-EVER-RATED-" + System.Guid.NewGuid()));
         }
 
-        [Test]
         public void SnakeDraft_BalancesTeams_AndNamesThemAfterTheCaptain()
         {
             var names = new List<string>();
@@ -261,7 +245,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void Draft_UsesOnlyFullTeams()
         {
             var nine = new List<string> { "A", "B", "C", "D", "E", "F", "G", "H", "I" };
@@ -272,7 +255,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(2, Agent_Tournament.TeamCount(20));
         }
 
-        [Test]
         public void SoloCup_StartsAnEightPlayerBracket()
         {
             using var save = new PreserveTournamentSave("tournament.json");
@@ -299,7 +281,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void TeamCup_StartsOnlyWithTwoTeams_AndKeepsItsOwnBracket()
         {
             using var save = new PreserveTournamentSave("tournament-4v4.json");
@@ -331,7 +312,6 @@ namespace PoSoccer.Tests
 
         // -- Elo ---------------------------------------------------------------
 
-        [Test]
         public void Elo_EqualPlayers_ExpectHalf_AndTheWinnerGainsHalfOfK()
         {
             Assert.AreEqual(0.5f, Agent_Elo.Expected(1500f, 1500f), 1e-5f);
@@ -340,7 +320,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(1500f - Agent_Elo.K_FACTOR / 2f, b, 1e-3f);
         }
 
-        [Test]
         public void Elo_ConservesTheTotal_AndAnUpsetMovesMore()
         {
             var (favourite, underdog) = Agent_Elo.Rate(1700f, 1400f, 0f);   // the favourite loses
@@ -353,7 +332,6 @@ namespace PoSoccer.Tests
             Assert.Greater(Agent_Elo.Expected(1700f, 1400f), 0.8f);
         }
 
-        [Test]
         public void Elo_DrawBetweenEquals_ChangesNothing()
         {
             var (a, b) = Agent_Elo.Rate(1520f, 1520f, 0.5f);
@@ -365,7 +343,6 @@ namespace PoSoccer.Tests
 
         static readonly System.Func<string, bool> NoHuman = _ => false;
 
-        [Test]
         public void DemoMatch_ThatCompletes_IsRecordedOnce_AndAnAbortedOneIsNot()
         {
             var calls = new List<float>();
@@ -391,7 +368,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0.5f, calls[1], "a demo draw is 0.5 each, no seed rule");
         }
 
-        [Test]
         public void TeamElo_IsPairwise_WithKOverTheOpposingTeamSize()
         {
             var ratings = new Dictionary<string, float> { ["A"] = 1100f, ["B"] = 1000f, ["C"] = 1000f, ["D"] = 900f };
@@ -411,7 +387,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(a - 1100f, single["A"], 1e-3f);
         }
 
-        [Test]
         public void TeamElo_SkipsSameCharacterPairs_AndCountsCopiesOnce()
         {
             var deltas = Agent_Elo.TeamDeltas(new[] { "A", "A", "B" }, new[] { "A", "C" }, 1f, _ => 1000f, 32f, NoHuman);
@@ -424,7 +399,6 @@ namespace PoSoccer.Tests
 
         // -- Voices ------------------------------------------------------------
 
-        [Test]
         public void EveryVoiceAddress_RendersAudibleBoundedSound()
         {
             foreach (Agent_VoiceMood mood in System.Enum.GetValues(typeof(Agent_VoiceMood)))
@@ -443,7 +417,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void VoiceLevel_IsLouder_AndRenderIsDeterministic()
         {
             foreach (Agent_VoiceMood mood in System.Enum.GetValues(typeof(Agent_VoiceMood)))
@@ -457,7 +430,6 @@ namespace PoSoccer.Tests
                 Agent_VoiceSynth.Render("NICK", Agent_VoiceMood.Insult, 3, 4, 1.25f));
         }
 
-        [Test]
         public void VoiceLines_AndCharacters_SoundDifferent()
         {
             float[] lineOne = Agent_VoiceSynth.Render("ALAN", Agent_VoiceMood.Happy, 1, 3, 0.95f);
@@ -467,7 +439,6 @@ namespace PoSoccer.Tests
             Assert.IsFalse(Same(lineOne, otherCharacter), "two characters rendered identically");
         }
 
-        [Test]
         public void VoiceResourcePath_FollowsTheDocumentedName()
         {
             Assert.AreEqual("Voices/MATT_INSULT_3_5", Agent_Voices.ResourcePath("MATT", Agent_VoiceMood.Insult, 3, 5));
@@ -477,7 +448,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("Voices/kim/hurt-1", Agent_Voices.StandardResourcePath("KIM", Agent_VoiceMood.Hurt, 1));
         }
 
-        [Test]
         public void VoiceMatrix_IsFiveEmotionsByFiveLevels_AndCelebrateHasItsOwnProfile()
         {
             Assert.AreEqual(5, System.Enum.GetValues(typeof(Agent_VoiceMood)).Length);
@@ -505,6 +475,41 @@ namespace PoSoccer.Tests
             if (a.Length != b.Length) return false;
             for (int sampleIndex = 0; sampleIndex < a.Length; sampleIndex++) if (Mathf.Abs(a[sampleIndex] - b[sampleIndex]) > 1e-6f) return false;
             return true;
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            FourEntrants_GetByesToTheSemis_TopSeedsMeetLast();
+            PlayingEveryMatch_CrownsOneChampion();
+            ThreeEntrants_PlayTwoMatches();
+            OneEntrant_IsChampionWithoutPlaying_NoEntrantsIsNobody();
+            Record_RejectsAStrangerAndASecondResult();
+            Bracket_SurvivesJsonRoundTrip();
+            FourSlotBracket_IsSemisThenFinal();
+            SixteenSlotNames_MatchTheOldFixedBracket();
+            OldSave_WithoutASize_ReadsAsSixteen();
+            Standard_SixteenSeeds_PairInTheStandardOrder();
+            Standard_ByesTakeTheBottomSeeds_AndTheirOpponentsAdvanceUnfought();
+            Standard_ByeVersusBye_SendsAByeOn();
+            Standard_ADraw_GoesToTheHigherSeed();
+            Standard_EmptySlotsDisplayAsBYE();
+            Standard_EloStartsAt1000_WithK32();
+            SnakeDraft_BalancesTeams_AndNamesThemAfterTheCaptain();
+            Draft_UsesOnlyFullTeams();
+            SoloCup_StartsAnEightPlayerBracket();
+            TeamCup_StartsOnlyWithTwoTeams_AndKeepsItsOwnBracket();
+            Elo_EqualPlayers_ExpectHalf_AndTheWinnerGainsHalfOfK();
+            Elo_ConservesTheTotal_AndAnUpsetMovesMore();
+            Elo_DrawBetweenEquals_ChangesNothing();
+            DemoMatch_ThatCompletes_IsRecordedOnce_AndAnAbortedOneIsNot();
+            TeamElo_IsPairwise_WithKOverTheOpposingTeamSize();
+            TeamElo_SkipsSameCharacterPairs_AndCountsCopiesOnce();
+            EveryVoiceAddress_RendersAudibleBoundedSound();
+            VoiceLevel_IsLouder_AndRenderIsDeterministic();
+            VoiceLines_AndCharacters_SoundDifferent();
+            VoiceResourcePath_FollowsTheDocumentedName();
+            VoiceMatrix_IsFiveEmotionsByFiveLevels_AndCelebrateHasItsOwnProfile();
         }
     }
 }

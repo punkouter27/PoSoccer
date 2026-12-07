@@ -7,7 +7,6 @@ namespace PoSoccer.Tests
     {
         GameObject _go;
 
-        [TearDown]
         public void TearDown()
         {
             if (_go != null) Object.DestroyImmediate(_go);
@@ -37,7 +36,6 @@ namespace PoSoccer.Tests
         /// the scripted bot covered 15.08 m, never reached the ball, and topped out at
         /// 0.95 m/s on a chassis that does 9.54 m/s. It read as "the AI is bad at soccer".
         /// </summary>
-        [Test]
         public void RewardProfiles_MatchCodeDefaultsOnMechanics()
         {
             var code = ScriptableObject.CreateInstance<Reward_Settings>();
@@ -75,7 +73,6 @@ namespace PoSoccer.Tests
             Object.DestroyImmediate(code);
         }
 
-        [Test]
         public void Stamina_DrainsAt60PerSecondWhileBoosting()
         {
             var s = NewStamina();
@@ -83,7 +80,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(s.EffectiveMax - 60f, s.Current, 0.5f);
         }
 
-        [Test]
         public void Stamina_RechargesAt25PerSecondWhenIdle()
         {
             // The PRD's flat 25/s is now the PEAK rate, approached as the tank
@@ -100,7 +96,6 @@ namespace PoSoccer.Tests
                 "Near-full recovery should run at the PRD's 25/s peak rate");
         }
 
-        [Test]
         public void Stamina_RecoveryIsDelayedAfterExertion()
         {
             var s = NewStamina();
@@ -113,7 +108,6 @@ namespace PoSoccer.Tests
                 "Stamina began recovering before the post-exertion delay elapsed");
         }
 
-        [Test]
         public void Stamina_RecoversMoreSlowlyWhenDeeplyDepleted()
         {
             float emptyRate = RecoveryRate(unitsToDrain: 100f, window: 0.1f);
@@ -137,7 +131,6 @@ namespace PoSoccer.Tests
             return (s.Current - before) / window;
         }
 
-        [Test]
         public void Stamina_WearNeverDropsEffectiveMaxBelowFloor()
         {
             var s = NewStamina();
@@ -146,7 +139,6 @@ namespace PoSoccer.Tests
             Assert.Less(s.EffectiveMax, s.maxStamina); // wear did accumulate
         }
 
-        [Test]
         public void RewardSettings_DefaultsMatchPrd()
         {
             // These are the CURRENT intended defaults, not the v1 PRD table. Where the
@@ -207,7 +199,6 @@ namespace PoSoccer.Tests
             Object.DestroyImmediate(r);
         }
 
-        [Test]
         public void HeuristicBot_TurnsTowardBallOnTheLeft()
         {
             _go = new GameObject("bot");
@@ -229,11 +220,30 @@ namespace PoSoccer.Tests
             Object.DestroyImmediate(ballGo);
         }
 
-        [Test]
         public void Opponent_MappingIsSymmetric()
         {
             Assert.AreEqual(Agent_Soccer.Team.Red, Agent_Soccer.Opponent(Agent_Soccer.Team.Blue));
             Assert.AreEqual(Agent_Soccer.Team.Blue, Agent_Soccer.Opponent(Agent_Soccer.Team.Red));
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(RewardProfiles_MatchCodeDefaultsOnMechanics);
+            RunSubtest(Stamina_DrainsAt60PerSecondWhileBoosting);
+            RunSubtest(Stamina_RechargesAt25PerSecondWhenIdle);
+            RunSubtest(Stamina_RecoveryIsDelayedAfterExertion);
+            RunSubtest(Stamina_RecoversMoreSlowlyWhenDeeplyDepleted);
+            RunSubtest(Stamina_WearNeverDropsEffectiveMaxBelowFloor);
+            RunSubtest(RewardSettings_DefaultsMatchPrd);
+            RunSubtest(HeuristicBot_TurnsTowardBallOnTheLeft);
+            RunSubtest(Opponent_MappingIsSymmetric);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            try { body(); }
+            finally { TearDown(); }
         }
     }
 }

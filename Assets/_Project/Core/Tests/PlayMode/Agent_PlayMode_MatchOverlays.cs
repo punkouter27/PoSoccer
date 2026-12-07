@@ -43,7 +43,6 @@ namespace PoSoccer.Tests
             yield return null;   // components added in Awake reach their own Start
         }
 
-        [UnityTest]
         public IEnumerator TrainingScene_HasNeitherOverlay()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -59,7 +58,6 @@ namespace PoSoccer.Tests
             Assert.IsNull(GameObject.Find("ThreatField"), "An overlay quad leaked into the training scene.");
         }
 
-        [UnityTest]
         public IEnumerator ExhibitionScene_InstallsBothOverlays()
         {
             yield return LoadExhibition();
@@ -89,7 +87,6 @@ namespace PoSoccer.Tests
                 "the skid marks are one draw call");
         }
 
-        [UnityTest]
         public IEnumerator AStrikeAtGoal_IsCountedAsAShotWithAProbability()
         {
             yield return LoadExhibition();
@@ -131,6 +128,16 @@ namespace PoSoccer.Tests
             float total = expectedGoals.TotalFor(Agent_Soccer.Team.Blue);
             Assert.That(total, Is.GreaterThan(0f).And.LessThan(1f),
                 "one shot carries one probability");
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return TrainingScene_HasNeitherOverlay();
+            yield return TearDown();
+            yield return ExhibitionScene_InstallsBothOverlays();
+            yield return TearDown();
+            yield return AStrikeAtGoal_IsCountedAsAShotWithAProbability();
         }
     }
 }

@@ -19,7 +19,6 @@ namespace PoSoccer.Tests
     /// </summary>
     public sealed class Agent_EditMode_Atlas
     {
-        [Test]
         public void EveryShape_SharesOneTexture()
         {
             var square = Agent_Art.Square(1f);
@@ -43,7 +42,6 @@ namespace PoSoccer.Tests
         /// do not depend on world size - only pixelsPerUnit does - and that
         /// distinction is the whole reason the atlas fits in one page.
         /// </summary>
-        [Test]
         public void SameShapeAtDifferentSizes_ReusesOneSlot()
         {
             Agent_Art.Disc(1f);                       // ensure the slot exists
@@ -65,7 +63,6 @@ namespace PoSoccer.Tests
         /// handed out overlapping boxes would still pass the sharing test above
         /// while drawing one shape as another.
         /// </summary>
-        [Test]
         public void DistinctShapes_OccupyDistinctRects()
         {
             var square = Agent_Art.Square(1f);
@@ -81,6 +78,14 @@ namespace PoSoccer.Tests
         static bool Overlaps(Rect a, Rect b)
         {
             return a.xMin < b.xMax && b.xMin < a.xMax && a.yMin < b.yMax && b.yMin < a.yMax;
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            EveryShape_SharesOneTexture();
+            SameShapeAtDifferentSizes_ReusesOneSlot();
+            DistinctShapes_OccupyDistinctRects();
         }
     }
 }

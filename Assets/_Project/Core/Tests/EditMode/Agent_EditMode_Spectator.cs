@@ -19,7 +19,6 @@ namespace PoSoccer.Tests
     {
         // ── Agent_Checkpoint ────────────────────────────────────────────────
 
-        [Test]
         public void Checkpoint_FallsBackToTheBaseProfile_WhenItCarriesNothingOfItsOwn()
         {
             var profile = ScriptableObject.CreateInstance<Reward_Settings>();
@@ -45,7 +44,6 @@ namespace PoSoccer.Tests
             Object.DestroyImmediate(profile);
         }
 
-        [Test]
         public void Checkpoint_PrefersItsOwnRecord_OverTheProfileItPointsAt()
         {
             // The whole reason the type exists: update-model.ps1 overwrites a
@@ -75,7 +73,6 @@ namespace PoSoccer.Tests
             Object.DestroyImmediate(profile);
         }
 
-        [Test]
         public void Checkpoint_FlagsModelsFromBeforeTheBodyFrameChange()
         {
             // CLAUDE.md's hardest landmine: the 2026-08-28 observation change kept
@@ -111,7 +108,6 @@ namespace PoSoccer.Tests
 
         // ── Agent_MatchSetup ────────────────────────────────────────────────
 
-        [Test]
         public void Clear_ResetsGalleryMode()
         {
             // Statics outlive a scene load in a player build. A gallery visit that
@@ -135,7 +131,6 @@ namespace PoSoccer.Tests
 
         // ── Agent_Lines ─────────────────────────────────────────────────────
 
-        [Test]
         public void Lines_BuildOneMeshWithOneMaterial()
         {
             // The reason this class exists instead of a LineRenderer per mark: at
@@ -164,7 +159,6 @@ namespace PoSoccer.Tests
             lines.Dispose();
         }
 
-        [Test]
         public void Lines_BeginDiscardsThePreviousFrame()
         {
             // Begin/Commit is the per-frame contract. If Begin did not clear, the
@@ -190,7 +184,6 @@ namespace PoSoccer.Tests
             lines.Dispose();
         }
 
-        [Test]
         public void Lines_DegenerateInputAddsNothing()
         {
             // Zero-length segments happen constantly in real use - a stationary
@@ -209,6 +202,18 @@ namespace PoSoccer.Tests
                 "Degenerate geometry was written into the mesh.");
 
             lines.Dispose();
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            Checkpoint_FallsBackToTheBaseProfile_WhenItCarriesNothingOfItsOwn();
+            Checkpoint_PrefersItsOwnRecord_OverTheProfileItPointsAt();
+            Checkpoint_FlagsModelsFromBeforeTheBodyFrameChange();
+            Clear_ResetsGalleryMode();
+            Lines_BuildOneMeshWithOneMaterial();
+            Lines_BeginDiscardsThePreviousFrame();
+            Lines_DegenerateInputAddsNothing();
         }
     }
 }

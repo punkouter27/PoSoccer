@@ -99,7 +99,6 @@ namespace PoSoccer.Tests
             return null;
         }
 
-        [Test]
         public void TheExhibitionPitch_CarriesEveryBakeableVisual()
         {
             GameObject pitch = OpenPitch("Assets/_Project/Scenes/SCN_Exhibition.unity", out Scene scene);
@@ -130,7 +129,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void NoGlobalStateOwner_IsSerializedIntoTheExhibitionPitch()
         {
             GameObject pitch = OpenPitch("Assets/_Project/Scenes/SCN_Exhibition.unity", out Scene scene);
@@ -161,7 +159,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [Test]
         public void TheTrainingPitch_CarriesNoPresentationComponentAtAll()
         {
             GameObject pitch = OpenPitch("Assets/_Project/Scenes/SCN_Training.unity", out Scene scene);
@@ -190,6 +187,14 @@ namespace PoSoccer.Tests
             {
                 EditorSceneManager.CloseScene(scene, true);
             }
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            TheExhibitionPitch_CarriesEveryBakeableVisual();
+            NoGlobalStateOwner_IsSerializedIntoTheExhibitionPitch();
+            TheTrainingPitch_CarriesNoPresentationComponentAtAll();
         }
     }
 }

@@ -26,7 +26,6 @@ namespace PoSoccer.Tests
             Assert.IsTrue(_env.agents.Count >= 2, "env did not discover its agents");
         }
 
-        [UnityTest]
         public IEnumerator BallIntoBlueNet_RedWins_RewardsApplied()
         {
             var red = _env.agents.First(a => a.team == Agent_Soccer.Team.Red);
@@ -71,7 +70,6 @@ namespace PoSoccer.Tests
                 "ball should respawn near center after the goal");
         }
 
-        [UnityTest]
         public IEnumerator HeuristicBots_ActuallyMove()
         {
             var red = _env.agents.First(a => a.team == Agent_Soccer.Team.Red);
@@ -85,7 +83,6 @@ namespace PoSoccer.Tests
                 "(decision pipeline or actuation is broken if it does not)");
         }
 
-        [UnityTest]
         public IEnumerator Boost_WithZeroStamina_DoesNotActivate()
         {
             var blue = _env.agents.First(a => a.team == Agent_Soccer.Team.Blue);
@@ -100,6 +97,16 @@ namespace PoSoccer.Tests
 
             Assert.IsFalse(blue.IsBoosting,
                 "boost must not activate at zero stamina (force stays 1x, not 2.2x)");
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return BallIntoBlueNet_RedWins_RewardsApplied();
+            yield return LoadScene();
+            yield return HeuristicBots_ActuallyMove();
+            yield return LoadScene();
+            yield return Boost_WithZeroStamina_DoesNotActivate();
         }
     }
 }

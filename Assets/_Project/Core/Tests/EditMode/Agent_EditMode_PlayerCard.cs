@@ -27,7 +27,6 @@ namespace PoSoccer.Tests
             return profile;
         }
 
-        [TearDown]
         public void TearDown()
         {
             for (int i = 0; i < _created.Count; i++)
@@ -47,7 +46,6 @@ namespace PoSoccer.Tests
             return 0f;
         }
 
-        [Test]
         public void Attributes_ProducesEveryRow()
         {
             var only = Profile("ONLY");
@@ -55,7 +53,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(Agent_PlayerCard.ATTRIBUTE_COUNT, attributes.Length);
         }
 
-        [Test]
         public void Attributes_RosterLeaderReadsFull()
         {
             var weak = Profile("WEAK");
@@ -71,7 +68,6 @@ namespace PoSoccer.Tests
                 "half the leader's value must read half a bar");
         }
 
-        [Test]
         public void Attributes_DisciplineUsesTheMagnitudeOfANegativeReward()
         {
             // goalConceded is stored negative. Read naively, the most fearful
@@ -88,7 +84,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0.5f, ShareOf(Agent_PlayerCard.Attributes(reckless, roster), "DISCIPLINE"), 0.001f);
         }
 
-        [Test]
         public void Attributes_UnspentTraitReadsEmptyForEveryone()
         {
             // Nobody spends on possession here, so CONTROL must read empty
@@ -102,7 +97,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0f, ShareOf(Agent_PlayerCard.Attributes(a, roster), "CONTROL"), 0.0001f);
         }
 
-        [Test]
         public void Attributes_SignatureTraitBelongsToItsSoleOwner()
         {
             var wall = Profile("WALL");
@@ -116,13 +110,11 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0f, ShareOf(Agent_PlayerCard.Attributes(striker, roster), "COVER"), 0.001f);
         }
 
-        [Test]
         public void Attributes_NullProfileIsEmptyNotAThrow()
         {
             Assert.AreEqual(0, Agent_PlayerCard.Attributes(null, null).Length);
         }
 
-        [Test]
         public void Attributes_NullRosterMeasuresTheProfileAgainstItself()
         {
             var lone = Profile("LONE");
@@ -130,7 +122,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(1f, ShareOf(Agent_PlayerCard.Attributes(lone, null), "FINISHING"), 0.001f);
         }
 
-        [Test]
         public void RecordText_KeepsUngradedDistinctFromGradedAtZero()
         {
             var never = Profile("NEVER");
@@ -146,7 +137,6 @@ namespace PoSoccer.Tests
                 "a brain measured at zero must read as a measured result");
         }
 
-        [Test]
         public void RecordCaption_CarriesTheSampleSize()
         {
             var graded = Profile("GRADED");
@@ -158,7 +148,6 @@ namespace PoSoccer.Tests
                 "notes warn against over-reading");
         }
 
-        [Test]
         public void DriverText_SeparatesTheBenchmarkFromAnUntrainedBrain()
         {
             var bot = Profile("BOT");
@@ -171,7 +160,6 @@ namespace PoSoccer.Tests
                 "must not present them as the same thing");
         }
 
-        [Test]
         public void FormatSteps_ScalesTheUnit()
         {
             Assert.AreEqual("10M", Agent_PlayerCard.FormatSteps(10_000_034));
@@ -181,7 +169,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("NONE", Agent_PlayerCard.StepsText(Profile("RAW"), null));
         }
 
-        [Test]
         public void ShippedRoster_RendersWithoutAnEmptyAttributeSet()
         {
             // The live assets, not fixtures: the card is only worth anything if
@@ -216,6 +203,29 @@ namespace PoSoccer.Tests
                         $"{roster[i].playerName}/{attributes[a].Label} above a full bar");
                 }
             }
+        }
+
+        [Test]
+        public void AllChecks()
+        {
+            RunSubtest(Attributes_ProducesEveryRow);
+            RunSubtest(Attributes_RosterLeaderReadsFull);
+            RunSubtest(Attributes_DisciplineUsesTheMagnitudeOfANegativeReward);
+            RunSubtest(Attributes_UnspentTraitReadsEmptyForEveryone);
+            RunSubtest(Attributes_SignatureTraitBelongsToItsSoleOwner);
+            RunSubtest(Attributes_NullProfileIsEmptyNotAThrow);
+            RunSubtest(Attributes_NullRosterMeasuresTheProfileAgainstItself);
+            RunSubtest(RecordText_KeepsUngradedDistinctFromGradedAtZero);
+            RunSubtest(RecordCaption_CarriesTheSampleSize);
+            RunSubtest(DriverText_SeparatesTheBenchmarkFromAnUntrainedBrain);
+            RunSubtest(FormatSteps_ScalesTheUnit);
+            RunSubtest(ShippedRoster_RendersWithoutAnEmptyAttributeSet);
+        }
+
+        void RunSubtest(System.Action body)
+        {
+            try { body(); }
+            finally { TearDown(); }
         }
     }
 }

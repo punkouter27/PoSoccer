@@ -37,7 +37,7 @@ namespace PoSoccer.Tests
     /// normal play must never do. Fine here: nothing under test reads the lineup.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
-    [Timeout(300000)]
+    [Timeout(600000)]
     public class Agent_PlayMode_Overtime
     {
         /// <summary>
@@ -124,7 +124,6 @@ namespace PoSoccer.Tests
 
         // -- The gate --------------------------------------------------------
 
-        [UnityTest]
         public IEnumerator TrainingScene_HasNoneOfTheseComponents()
         {
             SceneManager.LoadScene("SCN_Training");
@@ -147,7 +146,6 @@ namespace PoSoccer.Tests
                 "Agent_ShotTracer must never be installed in SCN_Training.");
         }
 
-        [UnityTest]
         public IEnumerator MatchScene_InstallsAllFour()
         {
             yield return LoadExhibition();
@@ -160,7 +158,6 @@ namespace PoSoccer.Tests
 
         // -- 1. Overtime -----------------------------------------------------
 
-        [UnityTest]
         public IEnumerator Overtime_ClosesThePitchIn_AndWidensTheGoals()
         {
             yield return LoadExhibition();
@@ -208,7 +205,6 @@ namespace PoSoccer.Tests
                 "down with everything else, so SetGoalWidth has to run after it and win.");
         }
 
-        [UnityTest]
         public IEnumerator Overtime_RestoresTheOriginalPitch_WhenTheEpisodeEnds()
         {
             yield return LoadExhibition();
@@ -244,7 +240,6 @@ namespace PoSoccer.Tests
                 "The goal mouths stayed wide after the goal that ended overtime.");
         }
 
-        [UnityTest]
         public IEnumerator Overtime_DoesNotAccrueWhileTheClockIsFrozen()
         {
             yield return LoadExhibition();
@@ -268,7 +263,6 @@ namespace PoSoccer.Tests
 
         // -- 5. Shot tracer --------------------------------------------------
 
-        [UnityTest]
         public IEnumerator ShotTracer_PredictsWhereTheBallActuallyGoes()
         {
             yield return LoadExhibition();
@@ -346,7 +340,6 @@ namespace PoSoccer.Tests
                 "of claim this project retracts rather than ships.");
         }
 
-        [UnityTest]
         public IEnumerator ShotTracer_DrawsNothingForABallAtRest()
         {
             yield return LoadExhibition();
@@ -367,7 +360,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual(0, tracer.PathPointCount, "A stationary ball produced a path.");
         }
 
-        [UnityTest]
         public IEnumerator ShotTracer_CallsAShotOnTarget()
         {
             yield return LoadExhibition();
@@ -399,7 +391,6 @@ namespace PoSoccer.Tests
 
         // -- 8. Brain cam ----------------------------------------------------
 
-        [UnityTest]
         public IEnumerator BrainCam_ReadsOneRowPerPlayer_AndMeasuresCommitment()
         {
             yield return LoadExhibition();
@@ -436,7 +427,6 @@ namespace PoSoccer.Tests
                 "not sampling Agent_Soccer.LastRawActions.");
         }
 
-        [UnityTest]
         public IEnumerator BrainCam_CostsNothingWhileHidden()
         {
             yield return LoadExhibition();
@@ -454,7 +444,6 @@ namespace PoSoccer.Tests
 
         // -- 9. Dossier ------------------------------------------------------
 
-        [UnityTest]
         public IEnumerator Dossier_MeasuresAdvancementRelativeToEachTeamsOwnGoal()
         {
             yield return LoadExhibition();
@@ -503,7 +492,6 @@ namespace PoSoccer.Tests
             Assert.Less(dossier.AttackingShareOf(red), 0.2f);
         }
 
-        [UnityTest]
         public IEnumerator Dossier_AccumulatesOccupancyIntoItsGrid()
         {
             yield return LoadExhibition();
@@ -536,7 +524,6 @@ namespace PoSoccer.Tests
 
         // -- Budget ----------------------------------------------------------
 
-        [UnityTest]
         public IEnumerator ShotTracerOverlay_CostsOneDrawCall()
         {
             yield return LoadExhibition();
@@ -559,6 +546,48 @@ namespace PoSoccer.Tests
                 "The shot tracer must stay ONE mesh. A LineRenderer per segment would " +
                 "tie the draw-call count to the horizon length, and a refactor back to " +
                 "per-mark renderers passes every other test in this file.");
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return TrainingScene_HasNoneOfTheseComponents();
+            yield return TearDown();
+            yield return SetUp();
+            yield return MatchScene_InstallsAllFour();
+            yield return TearDown();
+            yield return SetUp();
+            yield return Overtime_ClosesThePitchIn_AndWidensTheGoals();
+            yield return TearDown();
+            yield return SetUp();
+            yield return Overtime_RestoresTheOriginalPitch_WhenTheEpisodeEnds();
+            yield return TearDown();
+            yield return SetUp();
+            yield return Overtime_DoesNotAccrueWhileTheClockIsFrozen();
+            yield return TearDown();
+            yield return SetUp();
+            yield return ShotTracer_PredictsWhereTheBallActuallyGoes();
+            yield return TearDown();
+            yield return SetUp();
+            yield return ShotTracer_DrawsNothingForABallAtRest();
+            yield return TearDown();
+            yield return SetUp();
+            yield return ShotTracer_CallsAShotOnTarget();
+            yield return TearDown();
+            yield return SetUp();
+            yield return BrainCam_ReadsOneRowPerPlayer_AndMeasuresCommitment();
+            yield return TearDown();
+            yield return SetUp();
+            yield return BrainCam_CostsNothingWhileHidden();
+            yield return TearDown();
+            yield return SetUp();
+            yield return Dossier_MeasuresAdvancementRelativeToEachTeamsOwnGoal();
+            yield return TearDown();
+            yield return SetUp();
+            yield return Dossier_AccumulatesOccupancyIntoItsGrid();
+            yield return TearDown();
+            yield return SetUp();
+            yield return ShotTracerOverlay_CostsOneDrawCall();
         }
     }
 }

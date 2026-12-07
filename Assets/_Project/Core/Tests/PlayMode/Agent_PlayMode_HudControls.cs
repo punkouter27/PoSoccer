@@ -18,7 +18,7 @@ namespace PoSoccer.Tests
     ///   - the result screen's two ways on: REMATCH and CHANGE LINEUP.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
-    [Timeout(300000)]
+    [Timeout(600000)]
     public class Agent_PlayMode_HudControls
     {
         [UnityTearDown]
@@ -60,7 +60,6 @@ namespace PoSoccer.Tests
             button.SendEvent(evt);
         }
 
-        [UnityTest]
         public IEnumerator TheViewButton_ShowsOneOverlayAtATime()
         {
             yield return LoadMatch();
@@ -87,7 +86,6 @@ namespace PoSoccer.Tests
             Assert.AreEqual("VIEW", Agent_Overlays.SoloText(), "With nothing on, SoloText should read VIEW.");
         }
 
-        [UnityTest]
         public IEnumerator TheAgentLine_RidesTheStatsSwitch()
         {
             bool previous = Agent_HUD.BroadcastEnabled;
@@ -124,7 +122,6 @@ namespace PoSoccer.Tests
             }
         }
 
-        [UnityTest]
         public IEnumerator DriverTags_AppearOnlyWhenThePitchMixesBotAndBrain()
         {
             yield return LoadMatch();
@@ -147,7 +144,6 @@ namespace PoSoccer.Tests
                     : "Every player is a trained brain; an AI tag under every chip says nothing.");
         }
 
-        [UnityTest]
         public IEnumerator ChromeSettings_OpensTheSheetOverTheHud()
         {
             yield return LoadMatch();
@@ -168,7 +164,6 @@ namespace PoSoccer.Tests
             Assert.IsFalse(Agent_SettingsSheet.IsOpen, "A second tap on SETTINGS did not close the sheet");
         }
 
-        [UnityTest]
         public IEnumerator TheResultScreen_OffersRematchAndChangeLineup()
         {
             yield return LoadMatch();
@@ -188,7 +183,6 @@ namespace PoSoccer.Tests
             Assert.IsTrue(lineup, "The result screen has no CHANGE LINEUP.");
         }
 
-        [UnityTest]
         public IEnumerator OnePlayerMode_TogglesFromMenu_AndDrivesGenericBlueBoxIn1v1And4v4()
         {
             Agent_MainMenu.ForgetLineup();
@@ -330,6 +324,22 @@ namespace PoSoccer.Tests
                 Agent_MainMenu.ForgetLineup();
                 Agent_MatchSetup.Clear();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator AllPlayModeChecks()
+        {
+            yield return TheViewButton_ShowsOneOverlayAtATime();
+            yield return TearDown();
+            yield return TheAgentLine_RidesTheStatsSwitch();
+            yield return TearDown();
+            yield return DriverTags_AppearOnlyWhenThePitchMixesBotAndBrain();
+            yield return TearDown();
+            yield return ChromeSettings_OpensTheSheetOverTheHud();
+            yield return TearDown();
+            yield return TheResultScreen_OffersRematchAndChangeLineup();
+            yield return TearDown();
+            yield return OnePlayerMode_TogglesFromMenu_AndDrivesGenericBlueBoxIn1v1And4v4();
         }
     }
 }
