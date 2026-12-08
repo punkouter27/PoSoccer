@@ -164,15 +164,15 @@ def capture_all(build_dir: Path, out_dir: Path) -> dict[str, str]:
                 menu_desk_raw,
                 out_dir / "01_menu_desktop.png",
                 [
-                    (0.50, 0.23, 0.19, 0.20, "1v1, 4v4 & Cup Modes"),
-                    (0.50, 0.50, 0.83, 0.42, "Focused 8-Player Roster (4x2)"),
-                    (0.41, 0.56, 0.19, 0.55, "Live Elo 1200, Role & Ready Dot"),
-                    (0.45, 0.78, 0.82, 0.77, "Quick Play & Random Match"),
+                    (0.50, 0.235, 0.19, 0.20, "1v1, 4v4 & Cup Modes"),
+                    (0.60, 0.56, 0.83, 0.44, "Focused 8-Player Roster (4x2)"),
+                    (0.40, 0.592, 0.19, 0.58, "Live Elo 1200, Role & Ready Dot"),
+                    (0.46, 0.845, 0.82, 0.83, "Quick Play & Random Match"),
                 ],
             )
 
-            # Click PLAY on the desktop menu
-            _click_canvas(page, 0.455, 0.78)
+            # Click PLAY on the desktop menu (green PLAY button at x=0.455, y=0.845)
+            _click_canvas(page, 0.455, 0.845)
             page.wait_for_timeout(4500)
 
             match_desk_raw = raw_dir / "match_desktop.png"
@@ -232,12 +232,12 @@ def capture_all(build_dir: Path, out_dir: Path) -> dict[str, str]:
                 out_dir / "02_menu_mobile.png",
                 [
                     (0.50, 0.23, 0.50, 0.14, "Balanced Portrait Layout"),
-                    (0.50, 0.50, 0.50, 0.36, "Compact 8-Player Grid (Zero Shift)"),
-                    (0.38, 0.77, 0.50, 0.90, "Large Thumb-Friendly Play Controls"),
+                    (0.50, 0.54, 0.50, 0.38, "Compact 8-Player Grid (Zero Shift)"),
+                    (0.36, 0.845, 0.50, 0.94, "Large Thumb-Friendly Play Controls"),
                 ],
             )
 
-            _click_canvas(m_page, 0.36, 0.77)
+            _click_canvas(m_page, 0.36, 0.845)
             m_page.wait_for_timeout(4500)
             match_mob_raw = raw_dir / "match_mobile.png"
             m_page.screenshot(path=str(match_mob_raw))
