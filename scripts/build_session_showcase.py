@@ -123,7 +123,7 @@ def save_gif(frames: list[Image.Image], dst: Path, duration_ms: int = 180, max_w
     )
 
 
-def _wait_for_unity_loaded(page, timeout_ms: int = 90_000) -> None:
+def _wait_for_unity_loaded(page, timeout_ms: int = 180_000) -> None:
     """Wait until the #loading overlay hides and the canvas renders real frames."""
     page.wait_for_function(
         "() => { const el = document.getElementById('loading'); return !el || getComputedStyle(el).display === 'none'; }",

@@ -108,11 +108,14 @@ namespace PoSoccer
         /// <summary>Shares two fatigue-tier materials per team look while keeping SRP Batcher intact.</summary>
         public bool FatigueVisible { get; set; } = true;
 
-        /// <summary>Pre-warms PoSoccer/SpriteLitFX materials once on menu idle to prevent first-goal shader hitches.</summary>
+        /// <summary>Pre-warms PoSoccer/SpriteLitFX materials once on desktop/mobile menu idle to prevent first-goal shader hitches.</summary>
         public static void WarmupPresentationShaders()
         {
             if (_shadersWarmed || Agent_Presentation.IsHeadless) return;
             _shadersWarmed = true;
+            // On WebGL, Shader.WarmupAllShaders() synchronously compiles thousands of unused/unsupported
+            // shader variants (e.g. GL_OVR_multiview2, SSBO) on the single JS main thread, stalling boot.
+            if (Application.platform == RuntimePlatform.WebGLPlayer) return;
             Shader.WarmupAllShaders();
         }
 
