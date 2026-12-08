@@ -151,6 +151,21 @@ namespace PoSoccer
             if (go.GetComponent<Agent_Haptics>() == null) go.AddComponent<Agent_Haptics>();
             if (go.GetComponent<Agent_Quality>() == null) go.AddComponent<Agent_Quality>();
 
+            // Top-20 & Polish match-scoped owners (consolidated single-callback DSP mixer).
+            if (go.GetComponent<Agent_CinemachineRig>() == null) go.AddComponent<Agent_CinemachineRig>();
+            if (go.GetComponent<Agent_ArenaPCG>() == null) go.AddComponent<Agent_ArenaPCG>();
+            if (go.GetComponent<Agent_PitchControlGPU>() == null) go.AddComponent<Agent_PitchControlGPU>();
+            if (go.GetComponent<Agent_BurstCrowd>() == null) go.AddComponent<Agent_BurstCrowd>();
+            if (go.GetComponent<Agent_ProceduralAudioMixer>() == null) go.AddComponent<Agent_ProceduralAudioMixer>();
+            if (go.GetComponent<Agent_WebAudioBridge>() == null) go.AddComponent<Agent_WebAudioBridge>();
+            if (go.GetComponent<Agent_PlayByPlaySpeech>() == null) go.AddComponent<Agent_PlayByPlaySpeech>();
+            if (go.GetComponent<Agent_AnimalVoiceSynth>() == null) go.AddComponent<Agent_AnimalVoiceSynth>();
+            if (go.GetComponent<Agent_AnalyticsSentis>() == null) go.AddComponent<Agent_AnalyticsSentis>();
+            if (go.GetComponent<Agent_TacticalScout>() == null) go.AddComponent<Agent_TacticalScout>();
+            if (go.GetComponent<Agent_ImitationRecorder>() == null) go.AddComponent<Agent_ImitationRecorder>();
+            if (go.GetComponent<Agent_ReplayArchive>() == null) go.AddComponent<Agent_ReplayArchive>();
+            if (go.GetComponent<Agent_MatchMemory>() == null) go.AddComponent<Agent_MatchMemory>();
+
             ctx.ExpectedGoals = xg;
             ctx.Refresh();
         }
@@ -230,6 +245,15 @@ namespace PoSoccer
             if (go.GetComponent<Agent_Faces>() == null) go.AddComponent<Agent_Faces>();
             // Per-pitch 2.5D ball loft & header detection on THIS pitch's ball.
             if (go.GetComponent<Agent_BallHeight>() == null) go.AddComponent<Agent_BallHeight>();
+            // Top-20 per-pitch visuals (items 1, 2, 6, 8, 9, 10): gallery-safe, headless-disabled.
+            if (go.GetComponent<Agent_RadianceGI>() == null) go.AddComponent<Agent_RadianceGI>();
+            if (go.GetComponent<Agent_WeatherVFX>() == null) go.AddComponent<Agent_WeatherVFX>();
+            if (go.GetComponent<Agent_TurfSimGPU>() == null) go.AddComponent<Agent_TurfSimGPU>();
+            if (go.GetComponent<Agent_Cloth2D>() == null) go.AddComponent<Agent_Cloth2D>();
+            if (go.GetComponent<Agent_Softbody2D>() == null) go.AddComponent<Agent_Softbody2D>();
+            if (go.GetComponent<Agent_BiomechanicsIK>() == null) go.AddComponent<Agent_BiomechanicsIK>();
+            // Polish pass: glass, refraction, fluid advection, volumetric beams & soft smoke (items 11-16).
+            if (go.GetComponent<Agent_AtmosphericVFX>() == null) go.AddComponent<Agent_AtmosphericVFX>();
         }
     }
 }

@@ -333,11 +333,10 @@ namespace PoSoccer
             // time; without this they would simply appear at their final width
             // and the transition on .attr__fill would never once run. Same
             // one-frame idiom as Agent_UIStyle.PlayEntrance.
-            float targetPercent = attribute.Share * 100f;
-            fill.style.width = new StyleLength(new Length(0f, LengthUnit.Percent));
+            float targetShare = Mathf.Clamp01(attribute.Share);
+            Agent_ResponsiveUI.SetBarScaleX(fill, 0.0001f);
             fill.schedule
-                .Execute(() => fill.style.width =
-                    new StyleLength(new Length(targetPercent, LengthUnit.Percent)))
+                .Execute(() => Agent_ResponsiveUI.SetBarScaleX(fill, targetShare))
                 .ExecuteLater(16);
             track.Add(fill);
             row.Add(track);

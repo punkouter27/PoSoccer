@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "source": "physics_prior_blended",
+  "sampleCount": 800,
+  "xg": {
+    "features": [
+      "angle_rad",
+      "distance_m_div_20",
+      "blockers_div_3",
+      "speed_minus_8_div_10"
+    ],
+    "weights": [
+      1.99327,
+      -1.121441,
+      -2.554275,
+      0.430716
+    ],
+    "bias": -2.136733,
+    "brierScore": 0.074773
+  },
+  "winProbability": {
+    "features": [
+      "score_diff_div_5",
+      "time_remaining_frac",
+      "ball_progress",
+      "momentum"
+    ],
+    "weights": [
+      2.85,
+      -0.15,
+      0.65,
+      0.95
+    ],
+    "bias": 0.0
+  },
+  "passCompletion": {
+    "features": [
+      "distance_div_20",
+      "clearance_div_3",
+      "receiver_speed_div_10",
+      "lane_cos"
+    ],
+    "weights": [
+      -1.65,
+      2.4,
+      0.35,
+      0.55
+    ],
+    "bias": -0.25
+  }
+}

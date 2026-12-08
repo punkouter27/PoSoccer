@@ -218,9 +218,9 @@ namespace PoSoccer.Tests
             Assert.AreEqual("MATT", Agent_Bracket.Display("MATT"));
         }
 
-        public void Standard_EloStartsAt1000_WithK32()
+        public void Standard_EloStartsAt1200_WithK32()
         {
-            Assert.AreEqual(1000f, Agent_Elo.START_RATING);
+            Assert.AreEqual(1200f, Agent_Elo.START_RATING);
             Assert.AreEqual(32f, Agent_Elo.K_FACTOR);
             Assert.AreEqual(Agent_Elo.START_RATING, Agent_Elo.RatingOf("NOBODY-EVER-RATED-" + System.Guid.NewGuid()));
         }
@@ -494,7 +494,7 @@ namespace PoSoccer.Tests
             Standard_ByeVersusBye_SendsAByeOn();
             Standard_ADraw_GoesToTheHigherSeed();
             Standard_EmptySlotsDisplayAsBYE();
-            Standard_EloStartsAt1000_WithK32();
+            Standard_EloStartsAt1200_WithK32();
             SnakeDraft_BalancesTeams_AndNamesThemAfterTheCaptain();
             Draft_UsesOnlyFullTeams();
             SoloCup_StartsAnEightPlayerBracket();

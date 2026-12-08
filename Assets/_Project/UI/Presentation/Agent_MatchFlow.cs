@@ -96,12 +96,24 @@ namespace PoSoccer
             // Statics survive a scene load in a player build; a REMATCH taken from
             // a frozen end panel would otherwise start already paused.
             Agent_TimeFreeze.ReleaseAll();
+            Agent_SimSpeed.Reset();
 
+            var blueNames = new List<string>();
+            var redNames = new List<string>();
             for (int i = 0; i < _env.agents.Count; i++)
             {
                 var agent = _env.agents[i];
-                if (agent != null) _tallies.Add(new Tally { Agent = agent });
+                if (agent == null) continue;
+                _tallies.Add(new Tally { Agent = agent });
+                string pname = agent.rewards != null && !string.IsNullOrEmpty(agent.rewards.playerName)
+                    ? agent.rewards.playerName : agent.name;
+                if (agent.team == Agent_Soccer.Team.Blue) blueNames.Add(pname);
+                else redNames.Add(pname);
             }
+
+            string format = Agent_Tournament.InMatch ? Agent_Tournament.CupName : $"{blueNames.Count}v{redNames.Count}";
+            Agent_MatchLifecycle.EmitMatchStart(null, format, blueNames.ToArray(), redNames.ToArray(),
+                _hud != null ? _hud.matchGoals : 3);
 
             _hud.DeferEndPanel = true;
             _hud.AddEndPanelSection(BuildManOfTheMatchCard, Agent_HUD.EndTab.Summary);
@@ -159,6 +171,10 @@ namespace PoSoccer
 
         void OnEpisodeEnded(Agent_Soccer.Team? winner)
         {
+            int projectedBlue = (_hud != null ? _hud.BlueScore : 0) + (winner == Agent_Soccer.Team.Blue ? 1 : 0);
+            int projectedRed = (_hud != null ? _hud.RedScore : 0) + (winner == Agent_Soccer.Team.Red ? 1 : 0);
+            Agent_MatchLifecycle.EmitRoundEnd(winner, projectedBlue, projectedRed, Time.timeSinceLevelLoad);
+
             if (winner == null) return;
 
             // Mirrors Agent_EnvController.OnGoalScored's credit rules: the scorer
@@ -207,6 +223,22 @@ namespace PoSoccer
 
                 if (_hud.MatchOver)
                 {
+                    var matchWinner = _hud.BlueScore > _hud.RedScore ? Agent_Soccer.Team.Blue
+                        : _hud.RedScore > _hud.BlueScore ? Agent_Soccer.Team.Red
+                        : (Agent_Soccer.Team?)null;
+                    var bList = new List<string>();
+                    var rList = new List<string>();
+                    for (int i = 0; i < _tallies.Count; i++)
+                    {
+                        var a = _tallies[i].Agent;
+                        if (a == null) continue;
+                        string n = a.rewards != null && !string.IsNullOrEmpty(a.rewards.playerName) ? a.rewards.playerName : a.name;
+                        if (a.team == Agent_Soccer.Team.Blue) bList.Add(n);
+                        else rList.Add(n);
+                    }
+                    string fmt = Agent_Tournament.InMatch ? Agent_Tournament.CupName : $"{bList.Count}v{rList.Count}";
+                    Agent_MatchLifecycle.EmitMatchComplete(fmt, matchWinner, _hud.BlueScore, _hud.RedScore,
+                        Time.timeSinceLevelLoad, bList.ToArray(), rList.ToArray());
                     await FullTimeAsync(token);
                     return;
                 }

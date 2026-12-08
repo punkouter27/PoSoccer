@@ -73,6 +73,12 @@ namespace PoSoccer.Tests
             "Agent_Voices", "Agent_TournamentMatch", "Agent_MatchIntro",
             // 2026-11-15: weather mutator and sideline actors.
             "Agent_Weather", "Agent_Sidelines",
+            // 2026-12-07: Global match-scoped plugins, unified procedural DSP mixer, bio-acoustic voices & memory.
+            "Agent_CinemachineRig", "Agent_ArenaPCG", "Agent_PitchControlGPU",
+            "Agent_BurstCrowd", "Agent_ProceduralAudioMixer", "Agent_WebAudioBridge",
+            "Agent_PlayByPlaySpeech", "Agent_AnimalVoiceSynth", "Agent_AnalyticsSentis",
+            "Agent_TacticalScout", "Agent_ImitationRecorder", "Agent_ReplayArchive",
+            "Agent_MatchMemory",
         };
 
         static System.Type Resolve(string typeName)

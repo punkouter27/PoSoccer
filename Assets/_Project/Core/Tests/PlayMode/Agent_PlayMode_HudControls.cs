@@ -185,6 +185,8 @@ namespace PoSoccer.Tests
 
         public IEnumerator OnePlayerMode_TogglesFromMenu_AndDrivesGenericBlueBoxIn1v1And4v4()
         {
+            bool previousBroadcast = Agent_HUD.BroadcastEnabled;
+            Agent_HUD.BroadcastEnabled = false;
             Agent_MainMenu.ForgetLineup();
             Agent_MatchSetup.Clear();
             try
@@ -321,6 +323,7 @@ namespace PoSoccer.Tests
             }
             finally
             {
+                Agent_HUD.BroadcastEnabled = previousBroadcast;
                 Agent_MainMenu.ForgetLineup();
                 Agent_MatchSetup.Clear();
             }

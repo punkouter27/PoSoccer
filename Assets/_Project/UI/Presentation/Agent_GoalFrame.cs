@@ -54,7 +54,9 @@ namespace PoSoccer
         void Start()
         {
             var hud = FindAnyObjectByType<Agent_HUD>();
-            if (!Agent_Presentation.IsHeadless && Agent_Presentation.IsVisualScene(hud))
+            // Cleanup Item 12: avoid triple-redundant goal nets when Agent_Cloth2D owns the 2D cloth mesh.
+            bool hasClothNet = GetComponentInParent<Agent_Cloth2D>() != null && Agent_Cloth2D.Enabled;
+            if (!hasClothNet && !Agent_Presentation.IsHeadless && Agent_Presentation.IsVisualScene(hud))
             {
                 _netLines = new Agent_Lines($"GoalNet_{name}", _sortingOrder - 1, vertexCapacity: 384);
                 _netDirty = true;

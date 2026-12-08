@@ -52,9 +52,13 @@ namespace PoSoccer
             public string[] members;
         }
 
+        public const int SCHEMA_VERSION = 2;
+
         [System.Serializable]
         sealed class SaveData
         {
+            public int schema_version = SCHEMA_VERSION;
+            public BracketFormat format = BracketFormat.SingleElimination;
             public Agent_Bracket bracket;
             // JsonUtility never writes null: a missing bracket comes back as a
             // default-constructed one, so "is there a tournament" is its own field.
@@ -245,7 +249,7 @@ namespace PoSoccer
             ShowBracketOnMenu = true;
 
             float blueResult = blueScore > redScore ? 1f : blueScore < redScore ? 0f : 0.5f;
-            float delta = IsTeamCup ? 0f : Agent_Elo.Record(blue, red, blueResult);
+            float delta = IsTeamCup ? 0f : Agent_Elo.Record(blue, red, blueResult, blueScore, redScore, CupName);
 
             bool draw = blueScore == redScore;
             string winner = draw ? Bracket.HigherSeed(round, match) : blueScore > redScore ? blue : red;
@@ -292,38 +296,36 @@ namespace PoSoccer
         {
             int slot = (int)cup;
             if (Data[slot] != null) return;
-            var data = new SaveData();
-            Data[slot] = data;
+            if (!Persist)
+            {
+                Data[slot] = new SaveData();
+                return;
+            }
             string path = FilePath(cup);
-            try
-            {
-                if (Persist && System.IO.File.Exists(path))
+            var data = Agent_AtomicStore.ReadWithRecovery(
+                path,
+                raw =>
                 {
-                    var loaded = JsonUtility.FromJson<SaveData>(System.IO.File.ReadAllText(path));
-                    if (loaded != null) data = loaded;
-                    data.teams ??= new List<Team>();
-                    if (data.bracket == null || !data.bracket.IsWellFormed) data.hasBracket = false;
-                    Data[slot] = data;
-                }
-            }
-            catch (System.Exception exception)
-            {
-                Debug.LogWarning($"Agent_Tournament: could not read {path} ({exception.Message}); no tournament loaded.");
-            }
+                    var loaded = JsonUtility.FromJson<SaveData>(raw);
+                    if (loaded == null) return null;
+                    loaded.teams ??= new List<Team>();
+                    if (loaded.bracket == null || !loaded.bracket.IsWellFormed) loaded.hasBracket = false;
+                    if (loaded.schema_version < SCHEMA_VERSION) loaded.schema_version = SCHEMA_VERSION;
+                    return loaded;
+                },
+                () => new SaveData { schema_version = SCHEMA_VERSION },
+                out _);
+            Data[slot] = data;
         }
 
         static void Save(Cup cup)
         {
             if (!Persist) return;
             string path = FilePath(cup);
-            try
-            {
-                System.IO.File.WriteAllText(path, JsonUtility.ToJson(Data[(int)cup], true));
-            }
-            catch (System.Exception exception)
-            {
-                Debug.LogWarning($"Agent_Tournament: could not write {path} ({exception.Message}).");
-            }
+            var saveData = Data[(int)cup];
+            if (saveData == null) return;
+            saveData.schema_version = SCHEMA_VERSION;
+            Agent_AtomicStore.WriteAtomic(path, JsonUtility.ToJson(saveData, true));
         }
     }
 }

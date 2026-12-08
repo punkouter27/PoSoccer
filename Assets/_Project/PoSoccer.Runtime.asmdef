@@ -8,7 +8,16 @@
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Universal.2D.Runtime",
         "Unity.RenderPipelines.Core.Runtime",
-        "UniTask"
+        "UniTask",
+        "Unity.Burst",
+        "Unity.Mathematics",
+        "Unity.Collections",
+        "Unity.Splines",
+        "Unity.Cinemachine",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.VisualEffectGraph.Runtime",
+        "Ktx"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -24,8 +24,10 @@
       .po-actions { display: flex; gap: 6px; }
       .po-btn { width: 36px; height: 36px; display: inline-grid; place-items: center; border-radius: 8px;
                 border: 1px solid var(--line); background: transparent; color: var(--text); text-decoration: none;
-                font: 16px/1 system-ui, sans-serif; cursor: pointer; padding: 0; }
-      .po-btn:hover, .po-btn:focus-visible { border-color: var(--accent); outline: none; }
+                font: 16px/1 system-ui, sans-serif; cursor: pointer; padding: 0;
+                transition: transform 0.14s ease-out, border-color 0.14s ease-out, opacity 0.14s ease-out; }
+      .po-btn:hover, .po-btn:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; transform: scale(1.04); }
+      .po-btn:active { transform: scale(0.94); }
       #frame { position: relative; flex: 1 1 auto; min-height: 0; }
       #unity-canvas { display: block; width: 100%; height: 100%; background: var(--bg); outline: none; touch-action: none; }
       .po-foot { flex: 0 0 20px; height: 20px; display: flex; align-items: center; justify-content: flex-end;
@@ -34,7 +36,8 @@
                  align-items: center; justify-content: center; gap: 14px;
                  font: 600 14px/1 Inter, system-ui, sans-serif; letter-spacing: 0.12em; color: var(--text); }
       #bar { width: min(60%, 420px); height: 6px; border-radius: 3px; background: var(--surface); overflow: hidden; }
-      #fill { width: 0; height: 100%; background: var(--accent); }
+      #fill { width: 100%; height: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0);
+              transition: transform 0.12s ease-out; will-change: transform; }
       #error { position: absolute; left: 8%; right: 8%; bottom: 8%; display: none;
                padding: 12px; border-radius: 6px; background: #5a1a1a; color: #fff;
                font: 13px/1.4 system-ui, sans-serif; }
@@ -98,7 +101,7 @@
       script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
       script.onload = function () {
         createUnityInstance(canvas, config, function (progress) {
-          fill.style.width = (100 * progress) + "%";
+          fill.style.transform = "scaleX(" + Math.max(0, Math.min(1, progress)) + ")";
         }).then(function () {
           loading.style.display = "none";
           canvas.focus();

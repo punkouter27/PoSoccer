@@ -63,7 +63,7 @@ namespace PoSoccer
         System.Action<Vector2, Vector2, float>[] _contactHandlers;
         float[] _nextAllowed;
         AudioSource[] _pool;
-        int _poolCursor;
+        Agent_VoiceSfxMatrix.VoicePlaybackScheduler _scheduler;
         Agent_Soccer _lastBlueToucher, _lastRedToucher;
         CancellationTokenSource _cts;
         bool _matchWinCelebrated;
@@ -98,7 +98,10 @@ namespace PoSoccer
             }
 
             _cts = new CancellationTokenSource();
+            // Build O(1) boot-time asset lookup table once from the manifest (no runtime FS probing).
+            _ = Agent_VoiceSfxMatrix.RuntimeLookup;
             _pool = new AudioSource[POOL_SIZE];
+            _scheduler = new Agent_VoiceSfxMatrix.VoicePlaybackScheduler(POOL_SIZE, PLAYER_COOLDOWN);
             for (int sourceIndex = 0; sourceIndex < POOL_SIZE; sourceIndex++)
             {
                 var source = gameObject.AddComponent<AudioSource>();
@@ -158,11 +161,16 @@ namespace PoSoccer
             var clip = ClipFor(speaker.rewards, mood, line, level);
             if (clip == null) return;
 
-            var source = _pool[_poolCursor];
-            _poolCursor = (_poolCursor + 1) % _pool.Length;
+            string entityId = Agent_VoiceSfxMatrix.NormalizeEntityId(speaker.rewards.playerName);
+            _scheduler ??= new Agent_VoiceSfxMatrix.VoicePlaybackScheduler(_pool.Length, PLAYER_COOLDOWN);
+            if (!_scheduler.TryAcquire(entityId, mood, level, clip.length, Time.unscaledTime, out int channel, out _))
+                return;
+
+            var source = _pool[channel];
             source.Stop();
             source.clip = clip;
-            source.volume = Agent_Audio.Muted ? 0f : Agent_Audio.MasterVolume * Agent_Audio.SfxVolume;
+            float baseVol = Agent_Audio.Muted ? 0f : Agent_Audio.MasterVolume * Agent_Audio.SfxVolume;
+            source.volume = baseVol * _scheduler.OverlapGain(Time.unscaledTime);
             source.panStereo = Mathf.Clamp(speaker.transform.position.x / Mathf.Max(1f, _env.PitchHalfExtents.x), -1f, 1f) * 0.6f;
             source.Play();
 
@@ -171,25 +179,39 @@ namespace PoSoccer
             if (index >= 0) _nextAllowed[index] = Time.unscaledTime + PLAYER_COOLDOWN;
         }
 
-        /// <summary>A recorded WAV the manifest says exists, otherwise the procedural imitation. Cached.</summary>
+        /// <summary>O(1) manifest-backed clip lookup with deterministic procedural synthesis fallback. Cached.</summary>
         public static AudioClip ClipFor(Reward_Settings character, Agent_VoiceMood mood, int line, int level)
         {
             string name = string.IsNullOrEmpty(character.playerName) ? "PLAYER" : character.playerName.ToUpperInvariant();
             string path = ResourcePath(name, mood, line, level);
             if (Clips.TryGetValue(path, out var cached) && cached != null) return cached;
 
-            var entry = Agent_VoiceManifest.Loaded?.Find(name);
-            var cell = entry?.ClipFor(mood, level);
             AudioClip clip = null;
-            var take = cell?.TakeFor(line);
-            if (take != null && take.exists) clip = LoadWav(Agent_VoiceManifest.ResourcePathOf(take.file));
-            if (clip == null && cell != null && cell.exists) clip = LoadWav(Agent_VoiceManifest.ResourcePathOf(cell.file));
+            // O(1) runtime lookup table built at boot from the manifest (zero runtime filesystem probing).
+            if (Agent_VoiceSfxMatrix.RuntimeLookup.TryLookup(AudioAssetPrefix.VOX, name, mood, level, out var slot)
+                && slot != null && slot.ExistsInManifest && !string.IsNullOrEmpty(slot.ResourcePath))
+            {
+                clip = LoadWav(slot.ResourcePath);
+            }
+
             if (clip == null)
             {
-                var profile = entry?.voice != null && entry.voice.IsValid
-                    ? entry.voice
-                    : Agent_VoiceManifest.ProfileFromPitch(name, character.voicePitch);
-                clip = Agent_VoiceSynth.ToClip(profile, Agent_VoiceManifest.CharacterId(name), mood, level, line);
+                var entry = Agent_VoiceManifest.Loaded?.Find(name);
+                var cell = entry?.ClipFor(mood, level);
+                var take = cell?.TakeFor(line);
+                if (take != null && take.exists) clip = LoadWav(Agent_VoiceManifest.ResourcePathOf(take.file));
+                if (clip == null && cell != null && cell.exists) clip = LoadWav(Agent_VoiceManifest.ResourcePathOf(cell.file));
+                if (clip == null)
+                {
+                    var profile = entry?.voice != null && entry.voice.IsValid
+                        ? entry.voice
+                        : Agent_VoiceManifest.ProfileFromPitch(name, character.voicePitch);
+                    clip = Agent_VoiceSynth.ToClip(profile, Agent_VoiceManifest.CharacterId(name), mood, level, line);
+                    if (clip == null)
+                    {
+                        clip = Agent_VoiceSfxMatrix.RenderFallbackClip(AudioAssetPrefix.VOX, name, mood, level);
+                    }
+                }
             }
             Clips[path] = clip;
             return clip;
@@ -263,7 +285,8 @@ namespace PoSoccer
         {
             float strength = Agent_ImpactScale.Player01(impulse);
             if (strength < HURT_MIN_STRENGTH || !CanSpeak(playerIndex)) return;
-            int level = 1 + Mathf.Clamp(Mathf.FloorToInt((strength - HURT_MIN_STRENGTH) / (1f - HURT_MIN_STRENGTH) * 5f), 0, 4);
+            float normalized = Mathf.Clamp01((strength - HURT_MIN_STRENGTH) / (1f - HURT_MIN_STRENGTH));
+            int level = Agent_VoiceSfxMatrix.IntensityFromMagnitude(normalized);
             Say(_players[playerIndex], Agent_VoiceMood.Hurt, level);
         }
 

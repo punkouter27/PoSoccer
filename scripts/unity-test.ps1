@@ -59,4 +59,12 @@ if ($total -eq 0) {
     Write-Host "Zero tests ran - that is a no-op, not a pass. Check -Filter and $log" -ForegroundColor Red
     exit 1
 }
+
+# Cleanup Item 1: Retain only the newest 3 test log/xml pairs for this platform.
+Get-ChildItem (Join-Path $root "Logs") -File -Filter "tests-$Platform-*.log" -ErrorAction SilentlyContinue |
+    Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | ForEach-Object {
+        Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
+        $xmlPair = [IO.Path]::ChangeExtension($_.FullName, ".xml")
+        if (Test-Path $xmlPair) { Remove-Item $xmlPair -Force -ErrorAction SilentlyContinue }
+    }
 exit 0

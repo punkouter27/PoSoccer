@@ -96,6 +96,10 @@ namespace PoSoccer
         Agent_ScreenFX _screenFX;
         Agent_Skids _skids;
         Agent_Stadium _stadium;
+        Agent_TurfSimGPU _turfSim;
+        Agent_WeatherVFX _weatherVfx;
+        Agent_RadianceGI _radianceGi;
+        Agent_AtmosphericVFX _atmoVfx;
 
         /// <summary>
         /// 0 = everything on, 3 = everything sheddable shed. Static so the
@@ -152,6 +156,10 @@ namespace PoSoccer
             _stadium = Agent_Stadium.Instance;
             _particles = GetComponent<Agent_ParticleFX>() ?? FindAnyObjectByType<Agent_ParticleFX>();
             _surfaces = GetComponent<Agent_Surfaces>() ?? FindAnyObjectByType<Agent_Surfaces>();
+            _turfSim = GetComponent<Agent_TurfSimGPU>() ?? FindAnyObjectByType<Agent_TurfSimGPU>();
+            _weatherVfx = GetComponent<Agent_WeatherVFX>() ?? FindAnyObjectByType<Agent_WeatherVFX>();
+            _radianceGi = GetComponent<Agent_RadianceGI>() ?? FindAnyObjectByType<Agent_RadianceGI>();
+            _atmoVfx = GetComponent<Agent_AtmosphericVFX>() ?? FindAnyObjectByType<Agent_AtmosphericVFX>();
 
             // A scene entered at a degraded tier from a previous match would be
             // dishonest about why it looks the way it does.
@@ -319,9 +327,14 @@ namespace PoSoccer
             // building towards. So they go last.
             // The skid streaks are ground detail, redrawn continuously. Shed first.
             if (_skids != null) _skids.Allowed = Tier < 1;
+            if (_turfSim != null) _turfSim.Allowed = Tier < 1;
+            if (_weatherVfx != null) _weatherVfx.Allowed = Tier < 1;
+            if (_atmoVfx != null) _atmoVfx.FluidAllowed = Tier < 1;
             if (_stadium != null) _stadium.SetBloomEnabled(Tier < 2);
-            // The follow spot is a continuous light, so it goes with the bloom.
+            // The follow spot, 2D GI and volumetric beams are continuous lights, so they go with bloom.
             if (_stadium != null) _stadium.FollowSpotEnabled = Tier < 2;
+            if (_radianceGi != null) _radianceGi.Allowed = Tier < 2;
+            if (_atmoVfx != null) _atmoVfx.BeamsAllowed = Tier < 2;
             if (_screenFX != null) _screenFX.AllowContinuous = Tier < 3;
 
             // Divots are ground detail, like the skids: same tier.

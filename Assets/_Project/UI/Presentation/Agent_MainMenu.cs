@@ -66,10 +66,13 @@ namespace PoSoccer
         const char LINEUP_SEPARATOR = '|';
         const int TEAM_SIZE = Agent_Tournament.TEAM_SIZE;
 
-        /// <summary>The menu grid is 4 x 4: one tile per bracket slot of the 1v1 cup.</summary>
-        const int GRID_SLOTS = Agent_Bracket.SIZE;
+        /// <summary>The menu grid is capped at 8 active players total (4 x 2, up to 4v4).</summary>
+        const int GRID_SLOTS = Agent_RosterManifest.MAX_ROSTER;
 
-        /// <summary>Every character shown in the grid, trained or not.</summary>
+        /// <summary>The validated 8-slot roster manifest descriptors.</summary>
+        Agent_RosterManifest.SlotDescriptor[] _slots;
+
+        /// <summary>Every active character shown in the 8-slot grid (max 8).</summary>
         Reward_Settings[] _characters;
 
         /// <summary>The characters whose brain this runtime can run: the pickable ones.</summary>
@@ -169,9 +172,11 @@ namespace PoSoccer
         /// </summary>
         void LoadRoster()
         {
-            _characters = Compact(characters);
-            if (_characters.Length == 0) _characters = Compact(matt, kim, nick);
+            var raw = Compact(characters);
+            if (raw.Length == 0) raw = Compact(matt, kim, nick);
+            _characters = Agent_RosterManifest.SelectActiveRoster(raw, Agent_RosterManifest.ValidateProfile, GRID_SLOTS);
             _trained = TrainedOnly(_characters);
+            _slots = Agent_RosterManifest.BuildSlots(_characters, Agent_Elo.RatingOf, Agent_RosterManifest.ValidateProfile, GRID_SLOTS);
             Agent_DemoMode.Pool = (Reward_Settings[])Pickable.Clone();
         }
 
@@ -413,6 +418,7 @@ namespace PoSoccer
             // Safe area stays in code: a device measurement, not a design token. Reserve
             // the top chrome buttons and the subtle lower-right build stamp.
             Agent_UIStyle.BindSafeArea(safe, Agent_Chrome.BAR_HEIGHT, Agent_Chrome.BOTTOM_BAR_HEIGHT);
+            Agent_ResponsiveUI.Bind(_root);
 
             for (int modeIndex = 0; modeIndex < _modeButtons.Length; modeIndex++)
             {
@@ -471,19 +477,67 @@ namespace PoSoccer
             return button;
         }
 
-        /// <summary>One tile per character: face, name, and a tag line (IN TRAINING / BLUE / RED); BYE tiles fill the rest of the 4 x 4.</summary>
+        /// <summary>
+        /// Renders the fixed 8-slot (4x2) dynamic roster grid from validated agent manifests.
+        /// Every slot uses identical fixed geometry so populating or transitioning between
+        /// Loading / Unassigned / Locked / Occupied states causes zero layout shift.
+        /// </summary>
         void BuildGrid()
         {
             _grid.Clear();
-            for (int characterIndex = 0; characterIndex < _characters.Length; characterIndex++)
+            var slots = _slots ?? Agent_RosterManifest.BuildSlots(_characters, Agent_Elo.RatingOf, Agent_RosterManifest.ValidateProfile, GRID_SLOTS);
+
+            for (int slotIndex = 0; slotIndex < slots.Length; slotIndex++)
             {
-                var profile = _characters[characterIndex];
-                var tile = new Button(() => TapCharacter(profile)) { name = "tile-" + profile.playerName };
+                var slot = slots[slotIndex];
+                if (slot.State == RosterSlotState.Loading || slot.State == RosterSlotState.Unassigned || slot.Profile == null)
+                {
+                    bool isLoading = slot.State == RosterSlotState.Loading;
+                    var empty = new VisualElement
+                    {
+                        name = isLoading ? "tile-loading-" + slotIndex : "tile-unassigned-" + slotIndex,
+                        pickingMode = PickingMode.Ignore,
+                        tooltip = slot.AccessibleLabel,
+                    };
+                    empty.AddToClassList("menu__tile");
+                    empty.AddToClassList(isLoading ? "menu__tile--loading" : "menu__tile--unassigned");
+                    empty.AddToClassList("enter");
+
+                    var face = new Label(isLoading ? "..." : "+") { pickingMode = PickingMode.Ignore };
+                    face.AddToClassList("menu__tile-face");
+                    empty.Add(face);
+
+                    var nameLabel = new Label(isLoading ? "LOADING" : "UNASSIGNED") { pickingMode = PickingMode.Ignore };
+                    nameLabel.AddToClassList("menu__tile-name");
+                    empty.Add(nameLabel);
+
+                    var meta = new VisualElement { pickingMode = PickingMode.Ignore };
+                    meta.AddToClassList("menu__tile-meta");
+                    var stateBadge = new Label(isLoading ? "SYNCING" : "OPEN SLOT") { pickingMode = PickingMode.Ignore };
+                    stateBadge.AddToClassList("menu__tile-arch");
+                    meta.Add(stateBadge);
+                    empty.Add(meta);
+
+                    var tag = new Label(isLoading ? "MANIFEST" : "EMPTY") { name = "tag", pickingMode = PickingMode.Ignore };
+                    tag.AddToClassList("menu__tile-tag");
+                    empty.Add(tag);
+
+                    _grid.Add(empty);
+                    StageEntrance(empty, 20 + slotIndex * 18);
+                    continue;
+                }
+
+                var profile = slot.Profile;
+                var tile = new Button(() => TapCharacter(profile))
+                {
+                    name = "tile-" + profile.playerName,
+                    tooltip = slot.AccessibleLabel,
+                };
                 tile.AddToClassList("btn");
                 tile.AddToClassList("menu__tile");
                 tile.AddToClassList("enter");
                 tile.userData = profile;
-                Agent_UIStyle.WireTapFeedback(tile, 1.0f + (characterIndex % 4) * 0.04f);
+                Agent_UIStyle.WireTapFeedback(tile, 1.0f + (slotIndex % 4) * 0.04f);
 
                 tile.Add(FaceElement(profile, "menu__tile-face"));
 
@@ -491,37 +545,38 @@ namespace PoSoccer
                 name.AddToClassList("menu__tile-name");
                 tile.Add(name);
 
-                var tag = new Label { name = "tag", pickingMode = PickingMode.Ignore };
-                tag.AddToClassList("menu__tile-tag");
-                tile.Add(tag);
+                // Compact live metadata strip: Elo badge + tactical archetype + load validation dot.
+                var metaRow = new VisualElement { name = "meta", pickingMode = PickingMode.Ignore };
+                metaRow.AddToClassList("menu__tile-meta");
 
-                if (!IsPickable(profile))
+                var eloBadge = new Label($"{slot.EloRating:0}") { name = "elo", pickingMode = PickingMode.Ignore };
+                eloBadge.AddToClassList("menu__tile-elo");
+                metaRow.Add(eloBadge);
+
+                var archBadge = new Label(slot.Archetype) { name = "arch", pickingMode = PickingMode.Ignore };
+                archBadge.AddToClassList("menu__tile-arch");
+                metaRow.Add(archBadge);
+
+                var validDot = new VisualElement { name = "valid", pickingMode = PickingMode.Ignore };
+                validDot.AddToClassList("menu__tile-valid");
+                validDot.AddToClassList(slot.Validation == AgentValidationState.Valid
+                    ? "menu__tile-valid--ok"
+                    : "menu__tile-valid--warn");
+                metaRow.Add(validDot);
+                tile.Add(metaRow);
+
+                var tagLabel = new Label { name = "tag", pickingMode = PickingMode.Ignore };
+                tagLabel.AddToClassList("menu__tile-tag");
+                tile.Add(tagLabel);
+
+                if (slot.State == RosterSlotState.Locked || !IsPickable(profile))
                 {
                     tile.AddToClassList("menu__tile--locked");
                     tile.SetEnabled(false);
-                    tag.text = "IN TRAINING";
+                    tagLabel.text = "LOCKED";
                 }
                 _grid.Add(tile);
-                StageEntrance(tile, 20 + characterIndex * 18);
-            }
-
-            // Tournament standard (2026-11-22): the grid is always 4 x 4. A slot with no
-            // character at all is a BYE tile (a real-but-untrained character stays
-            // IN TRAINING above), matching the BYE slots of the 1v1 cup's bracket.
-            for (int slotIndex = _characters.Length; slotIndex < GRID_SLOTS; slotIndex++)
-            {
-                var bye = new VisualElement { name = "tile-bye-" + slotIndex, pickingMode = PickingMode.Ignore };
-                bye.AddToClassList("menu__tile");
-                bye.AddToClassList("menu__tile--bye");
-                bye.AddToClassList("enter");
-                var face = new Label(Agent_Bracket.BYE_LABEL) { pickingMode = PickingMode.Ignore };
-                face.AddToClassList("menu__tile-face");
-                bye.Add(face);
-                var name = new Label(Agent_Bracket.BYE_LABEL) { pickingMode = PickingMode.Ignore };
-                name.AddToClassList("menu__tile-name");
-                bye.Add(name);
-                _grid.Add(bye);
-                StageEntrance(bye, 20 + slotIndex * 18);
+                StageEntrance(tile, 20 + slotIndex * 18);
             }
         }
 
@@ -738,8 +793,10 @@ namespace PoSoccer
                 tile.EnableInClassList("menu__tile--red", red);
                 if (IsPickable(profile))
                 {
+                    var eloLabel = tile.Q<Label>("elo");
+                    if (eloLabel != null) eloLabel.text = $"{Agent_Elo.RatingOf(profile.playerName):0}";
                     var tag = tile.Q<Label>("tag");
-                    if (tag != null) tag.text = blue ? "BLUE" : red ? "RED" : cup ? $"ELO {Agent_Elo.RatingOf(profile.playerName):0}" : "";
+                    if (tag != null) tag.text = blue ? "BLUE" : red ? "RED" : cup ? "CUP READY" : "READY";
                 }
             }
 

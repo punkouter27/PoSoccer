@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoSoccer — What's New Showcase</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182135;
+      --line: #243049;
+      --text: #edf1f8;
+      --muted: #9aa7bf;
+      --accent: #6366f1;
+      --green: #22c55e;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 22px 72px; }
+    .hero {
+      background: linear-gradient(135deg, #131c31 0%, #0f172a 60%, #171936 100%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 36px 34px;
+      margin-bottom: 32px;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; }
+    .lead { margin: 0; color: var(--muted); font-size: 17px; max-width: 780px; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .stat {
+      background: rgba(11, 15, 23, 0.55);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .stat strong { display: block; font-size: 24px; color: #fff; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    h2 {
+      font-size: 24px;
+      margin: 40px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sub { margin: 0 0 22px; color: var(--muted); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-body { padding: 18px 20px; }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .media {
+      width: 100%;
+      display: block;
+      background: #070a10;
+      border-bottom: 1px solid var(--line);
+    }
+    .media-portrait {
+      max-height: 520px;
+      object-fit: contain;
+      padding: 12px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+    .tag-gif {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+    .next-card {
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .next-card h3 { margin: 0 0 6px; font-size: 18px; }
+    .next-card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="pill">PoSoccer · Session Showcase</div>
+      <h1>A Livelier Stadium, Smarter Players, and a Cleaner Screen</h1>
+      <p class="lead">
+        Today's update upgraded PoSoccer from top to bottom—making matches look richer, sound more alive,
+        feel smoother on both phones and desktop browsers, and run lighter behind the scenes.
+      </p>
+      <div class="stats-row">
+        <div class="stat"><strong>8 Animal Voices</strong><span>Unique custom sounds for every player</span></div>
+        <div class="stat"><strong>119 MB Cleaned</strong><span>Old logs, test dumps &amp; clutter removed</span></div>
+        <div class="stat"><strong>99 / 99 Checks</strong><span>All automated game &amp; tool tests passing</span></div>
+        <div class="stat"><strong>Phone + Desktop</strong><span>Verified in both Portrait &amp; Landscape</span></div>
+      </div>
+    </section>
+
+    <h2>Live Action in Motion</h2>
+    <p class="sub">Recorded directly from the fresh local browser build—no mockups.</p>
+    <div class="grid-2">
+      <article class="card">
+        <img class="media" src="anim_live_match.gif" alt="Animated live PoSoccer match">
+        <div class="card-body">
+          <span class="tag tag-gif">Animated GIF · Live Match</span>
+          <h3>Lively Stadium, Moving Nets &amp; Smooth Action</h3>
+          <p>
+            Soft floodlight glow sweeps across the pitch, the crowd bounces along the stands,
+            goal nets ripple like real fabric, and the ball reacts with subtle impact bounce.
+          </p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="media" src="anim_overlays_hud.gif" alt="Animated PoSoccer overlays and HUD">
+        <div class="card-body">
+          <span class="tag tag-gif">Animated GIF · Instant Controls</span>
+          <h3>Uncluttered View Until You Ask for More</h3>
+          <p>
+            Default gameplay stays completely clean. Press <strong>O</strong> or <strong>Tab</strong>
+            anytime to smoothly reveal live pitch control, shot quality, and health stats.
+          </p>
+        </div>
+      </article>
+    </div>
+
+    <h2>Annotated Screens: Desktop &amp; Mobile</h2>
+    <p class="sub">Every screen was checked in wide desktop view (1600×900) and tall phone view (450×800).</p>
+    <div class="grid-2">
+      <article class="card">
+        <img class="media" src="01_menu_desktop.png" alt="Desktop Main Menu annotated">
+        <div class="card-body">
+          <span class="tag">Desktop Landscape</span>
+          <h3>Easy-to-Read Main Menu</h3>
+          <p>
+            Pick a mode (1v1, 4v4, or Cup), tap players from the 16-face grid, and hit Play or Random.
+            Everything stays neatly centered with crisp button hover and keyboard focus highlights.
+          </p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="media media-portrait" src="02_menu_mobile.png" alt="Mobile Portrait Main Menu annotated">
+        <div class="card-body">
+          <span class="tag">Mobile Portrait</span>
+          <h3>Symmetrical &amp; Thumb-Friendly on Phones</h3>
+          <p>
+            No awkward zooming or tiny links—every button is sized comfortably for thumbs and fits
+            inside the phone screen without scrolling.
+          </p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="media" src="03_match_desktop.png" alt="Desktop Live Match annotated">
+        <div class="card-body">
+          <span class="tag">Desktop Live Match</span>
+          <h3>Stadium Atmosphere &amp; Smooth Bars</h3>
+          <p>
+            The scoreboard and momentum bars animate silky-smooth without screen stutter. Weather adds
+            puddle wakes, frosty glints, soft mist beams, and goal celebration smoke flares.
+          </p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="media media-portrait" src="04_match_mobile.png" alt="Mobile Portrait Live Match annotated">
+        <div class="card-body">
+          <span class="tag">Mobile Live Match</span>
+          <h3>Full Pitch Framed Clear of Buttons</h3>
+          <p>
+            Both goals stay fully visible between the top score bar and bottom controls so you never
+            miss a shot or save on a phone screen.
+          </p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="media" src="05_overlays_telemetry.png" alt="Overlays and Health Panel annotated">
+        <div class="card-body">
+          <span class="tag">Optional Insights</span>
+          <h3>Simplified Overlays &amp; Live Scout</h3>
+          <p>
+            We trimmed crowded debug switches down to the clearest overlays, added a local Tactical Scout
+            summary, and built a one-click match replay archive and highlight clip recorder.
+          </p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="media" src="06_diag_status.png" alt="System Status diag page annotated">
+        <div class="card-body">
+          <span class="tag">Health Check (/diag)</span>
+          <h3>Built-In Self-Check Page</h3>
+          <p>
+            The status page live-checks browser graphics, live weather sync, and every game file so you
+            know immediately if everything is healthy.
+          </p>
+        </div>
+      </article>
+    </div>
+
+    <h2>What We Achieved Today (Plain English)</h2>
+    <div class="grid-3">
+      <div class="card"><div class="card-body">
+        <h3>1. Richer Stadium Visuals</h3>
+        <p>Added glowing multi-light stadium bounce, soft volumetric light beams, frosted dugout glass canopies, ripple wakes on wet turf, and celebration smoke plumes.</p>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3>2. Real-Feeling Nets &amp; Motion</h3>
+        <p>Upgraded goal nets and corner flags to flexible fabric physics, added bouncy ball &amp; tackle impact squash, animated kicking legs, and added stamina recovery between plays.</p>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3>3. Custom Animal Voices &amp; Sound</h3>
+        <p>Every player now has their own generated animal voice (wolf, lion, hawk, panther, bear, bull, hyena, or gorilla), plus whooshing curved-shot air sound and browser sound support.</p>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3>4. Smarter Players &amp; Match Memory</h3>
+        <p>Added smart shot/pass scoring, curved bank-shot planning, live opponent tendency memory, calibrated shot-chance prediction, and cleaner training tools for new characters.</p>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3>5. Smoother, Cleaner UI</h3>
+        <p>Eliminated stuttering meter redraws, simplified the overlay menu, kept gameplay uncluttered by default, and ensured balanced symmetry on both phones and desktops.</p>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <h3>6. Lighter &amp; Tidier App</h3>
+        <p>Removed 119 MB of old logs, screenshots, and duplicate files, trimmed unused engine extras, unified sound processing, and ensured all visual effects survive browser builds.</p>
+      </div></div>
+    </div>
+
+    <h2>Top 3 Follow-Up Suggestions</h2>
+    <p class="sub">The highest-impact next steps to make PoSoccer even more fun to play and share:</p>
+    <div class="grid-3">
+      <div class="next-card">
+        <h3>1. Train the Final 7 Roster Characters</h3>
+        <p>
+          Seven faces on the roster (Josh, Manzi, Maya, Porto, Sokol, Tong, and Velez) are still marked
+          "In Training." Running our new automated training queue will unlock the full 16-player roster
+          for bigger 4v4 matches and complete 16-slot Cups.
+        </p>
+      </div>
+      <div class="next-card">
+        <h3>2. Add a One-Tap "Save Goal Replay" Button</h3>
+        <p>
+          Full-match replay recording and browser video capture are already built under the hood—adding a
+          visible <strong>Save Clip</strong> button right on the goal celebration and match-end screen
+          will make sharing great goals effortless for players.
+        </p>
+      </div>
+      <div class="next-card">
+        <h3>3. Let Players Choose Stadium &amp; Weather Directly on the Menu</h3>
+        <p>
+          Right now players can switch weather in Settings, and themed stadiums (Classic, Coastal Rain,
+          Alpine Snow, Rooftop Neon) adapt automatically. Adding a quick visual Stadium &amp; Weather
+          picker right on the Match Setup card will make every game feel fresh from kickoff.
+        </p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Generated locally from Builds/WebGL (never tested against live Azure).</span>
+      <span>PoSoccer · Local Verification Showcase</span>
+    </footer>
+  </div>
+</body>
+</html>

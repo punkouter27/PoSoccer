@@ -1,0 +1,67 @@
+#pragma kernel CSMain
+
+// Item 5: GPU Compute Pitch-Control & Voronoi Space Dominance Field
+// Computes traction-aware time-to-intercept for up to 16 players on a 2D texture.
+RWTexture2D<float4> _Result;
+
+float4 _PitchBounds; // (originX, originY, halfW, halfH)
+float4 _BlueColor;
+float4 _RedColor;
+float4 _BallPosVel;  // (bx, by, vx, vy)
+int _AgentCount;
+float4 _AgentPosVel[16]; // (x, y, vx, vy)
+float4 _AgentMeta[16];   // (teamSign: +1 Blue / -1 Red, speedCap, staminaRatio, unused)
+float _Opacity;
+int _TexWidth;
+int _TexHeight;
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _TexWidth || (int)id.y >= _TexHeight) return;
+
+    float2 uv = (float2(id.x, id.y) + 0.5) / float2(_TexWidth, _TexHeight);
+    float2 worldPos = _PitchBounds.xy + (uv * 2.0 - 1.0) * _PitchBounds.zw;
+
+    float blueScore = 0.0;
+    float redScore = 0.0;
+    float bestDist = 1e6;
+    float secondDist = 1e6;
+
+    for (int i = 0; i < 16; i++)
+    {
+        if (i >= _AgentCount) break;
+        float2 p = _AgentPosVel[i].xy;
+        float2 v = _AgentPosVel[i].zw;
+        float2 leadPos = p + v * 0.35;
+        float d = length(worldPos - leadPos);
+        float effSpeed = max(3.5, _AgentMeta[i].y * (0.7 + 0.3 * _AgentMeta[i].z));
+        float tti = d / effSpeed;
+        float influence = exp(-tti * 1.45);
+
+        if (_AgentMeta[i].x > 0.0) blueScore += influence;
+        else redScore += influence;
+
+        if (d < bestDist)
+        {
+            secondDist = bestDist;
+            bestDist = d;
+        }
+        else if (d < secondDist)
+        {
+            secondDist = d;
+        }
+    }
+
+    float total = blueScore + redScore + 1e-4;
+    float control = (blueScore - redScore) / total; // -1 (Red) .. +1 (Blue)
+    float3 col = control >= 0.0 ? _BlueColor.rgb : _RedColor.rgb;
+    float strength = saturate(abs(control) * 1.15) * _Opacity;
+
+    // Crisp Voronoi boundary contour where two players tie on distance.
+    float voronoiEdge = 1.0 - smoothstep(0.0, 0.35, secondDist - bestDist);
+    col = lerp(col, float3(1.0, 1.0, 1.0), voronoiEdge * 0.45);
+    strength = max(strength, voronoiEdge * _Opacity * 0.65);
+
+    _Result[id.xy] = float4(col, strength);
+}

@@ -381,6 +381,7 @@
 }
 
 .meter {
+    position: relative;
     flex-direction: row;
     width: 82%;
     max-width: 600px;
@@ -391,23 +392,30 @@
     border-top-right-radius: 7px;
     border-bottom-left-radius: 7px;
     border-bottom-right-radius: 7px;
+    overflow: hidden;
 }
 
 .meter__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
     height: 14px;
-    transition-property: width;
+    transition-property: scale;
     transition-duration: 0.25s;
     transition-timing-function: ease-out;
 }
 
 .meter__fill--blue {
     background-color: var(--color-team-blue);
+    transform-origin: left center;
     border-top-left-radius: 7px;
     border-bottom-left-radius: 7px;
 }
 
 .meter__fill--red {
     background-color: var(--color-team-red);
+    transform-origin: right center;
     border-top-right-radius: 7px;
     border-bottom-right-radius: 7px;
 }
@@ -416,9 +424,9 @@
 
 /* Narrower and flatter than the ball-control meter directly below it, because
    the two must never be confused: this one is a MODEL and that one is a
-   measurement. Transition duration is long on purpose - the estimate is already
-   smoothed in C#, and a bar that twitches reads as noise rather than tension. */
+   measurement. Transition uses GPU-composited scale (zero layout reflows). */
 .winprob {
+    position: relative;
     flex-direction: row;
     width: 86%;
     max-width: 640px;
@@ -433,14 +441,24 @@
 }
 
 .winprob__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
     height: 8px;
-    transition-property: width;
+    transition-property: scale;
     transition-duration: 0.4s;
     transition-timing-function: ease-out;
 }
 
 .winprob__fill--blue {
     background-color: var(--color-team-blue);
+    transform-origin: left center;
+}
+
+.winprob__fill--red {
+    background-color: var(--color-team-red);
+    transform-origin: right center;
 }
 
 .winprob__fill--red {
@@ -1040,12 +1058,14 @@
  * that would otherwise just appear at their final width.
  */
 .attr__fill {
+    width: 100%;
     height: 22px;
+    transform-origin: left center;
     border-top-left-radius: 11px;
     border-top-right-radius: 11px;
     border-bottom-left-radius: 11px;
     border-bottom-right-radius: 11px;
-    transition-property: width;
+    transition-property: scale;
     transition-duration: 0.28s;
     transition-timing-function: ease-out-cubic;
 }
@@ -1392,12 +1412,12 @@
     width: 23%;
     max-width: 236px;
     min-width: 168px;
-    height: 174px;
+    height: 196px;
     margin-left: 1%;
     margin-right: 1%;
-    margin-bottom: 8px;
-    padding-left: 0;
-    padding-right: 0;
+    margin-bottom: 10px;
+    padding-left: 4px;
+    padding-right: 4px;
     padding-top: 6px;
     padding-bottom: 4px;
     align-items: center;
@@ -1487,6 +1507,91 @@
 
 .menu__tile--bye .menu__tile-name {
     color: var(--color-text-muted);
+}
+
+/* Dynamic 8-slot roster metadata & accessible empty states (zero CLS fixed geometry). */
+.menu__tile-meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    margin-top: 2px;
+}
+
+.menu__tile-elo {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--color-gold);
+    background-color: rgba(255, 214, 64, 0.14);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    padding-left: 5px;
+    padding-right: 5px;
+    margin-right: 4px;
+}
+
+.menu__tile-arch {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--color-text-muted);
+    margin-right: 4px;
+}
+
+.menu__tile-valid {
+    width: 8px;
+    height: 8px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+.menu__tile-valid--ok {
+    background-color: rgb(62, 214, 120);
+}
+
+.menu__tile-valid--warn {
+    background-color: var(--color-gold);
+}
+
+.menu__tile--unassigned {
+    background-color: rgba(255, 255, 255, 0.025);
+    border-top-color: rgba(255, 255, 255, 0.16);
+    border-bottom-color: rgba(255, 255, 255, 0.16);
+    border-left-color: rgba(255, 255, 255, 0.16);
+    border-right-color: rgba(255, 255, 255, 0.16);
+}
+
+.menu__tile--unassigned .menu__tile-face {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--color-text-muted);
+    font-size: 36px;
+}
+
+.menu__tile--unassigned .menu__tile-name {
+    color: var(--color-text-muted);
+    font-size: 18px;
+}
+
+.menu__tile--loading {
+    background-color: rgba(51, 128, 255, 0.06);
+    border-top-color: rgba(51, 128, 255, 0.35);
+    border-bottom-color: rgba(51, 128, 255, 0.35);
+    border-left-color: rgba(51, 128, 255, 0.35);
+    border-right-color: rgba(51, 128, 255, 0.35);
+}
+
+.menu__tile--loading .menu__tile-face {
+    background-color: rgba(51, 128, 255, 0.16);
+    color: var(--color-text);
+    font-size: 32px;
+}
+
+.menu__tile--loading .menu__tile-name {
+    color: var(--color-text-muted);
+    font-size: 18px;
 }
 
 .menu__note {
@@ -1931,4 +2036,76 @@
 
 .menu__brain-note.is-shown {
     display: flex;
+}
+
+/* ------------------------------------ polish: GPU-composited & responsive - */
+
+.btn:focus {
+    border-top-color: rgb(99, 102, 241);
+    border-bottom-color: rgb(99, 102, 241);
+    border-left-color: rgb(99, 102, 241);
+    border-right-color: rgb(99, 102, 241);
+}
+
+.scout-card {
+    position: absolute;
+    left: var(--space-4);
+    bottom: 180px;
+    max-width: 520px;
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    background-color: rgba(11, 15, 23, 0.92);
+    border-top-left-radius: var(--radius-m);
+    border-top-right-radius: var(--radius-m);
+    border-bottom-left-radius: var(--radius-m);
+    border-bottom-right-radius: var(--radius-m);
+    border-top-width: 1px;
+    border-bottom-width: 2px;
+    border-top-color: rgba(99, 102, 241, 0.55);
+    border-bottom-color: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    translate: 0 20px;
+    transition-property: opacity, translate;
+    transition-duration: 0.22s, 0.22s;
+    transition-timing-function: ease-out-cubic, ease-out-cubic;
+}
+
+.scout-card.is-shown {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.scout-card__title {
+    color: rgb(148, 163, 248);
+    font-size: var(--font-xs);
+    -unity-font-style: bold;
+    margin-bottom: var(--space-1);
+}
+
+.scout-card__body {
+    color: rgb(230, 233, 242);
+    font-size: var(--font-xs);
+    white-space: normal;
+}
+
+/* Desktop landscape symmetry: center menu & HUD content cleanly without stretching */
+.is-landscape .menu__modes,
+.is-landscape .menu__lineup,
+.is-landscape .menu__grid,
+.is-landscape .menu__play-row {
+    align-self: center;
+}
+
+.is-landscape .scout-card {
+    left: var(--space-5);
+    bottom: 140px;
+    max-width: 560px;
+}
+
+.is-portrait .scout-card {
+    left: var(--space-4);
+    right: var(--space-4);
+    max-width: 980px;
 }

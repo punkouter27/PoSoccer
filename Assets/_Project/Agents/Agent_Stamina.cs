@@ -123,5 +123,24 @@ namespace PoSoccer
             Current = EffectiveMax;
             _recoveryCooldown = 0f;
         }
+
+        /// <summary>
+        /// Item 10 (rules-exemptions.md §4): Decays accumulated exertion wear during
+        /// off-pitch / halftime / menu recovery without touching headless training runs.
+        /// </summary>
+        public void DecayWear(float amount)
+        {
+            if (amount <= 0f || HeadlessRun) return;
+            Wear = Mathf.Max(0f, Wear - amount);
+            if (Current > EffectiveMax) Current = EffectiveMax;
+        }
+
+        /// <summary>Restores full stamina ceiling between matches (never runs in training/eval).</summary>
+        public void ResetWear()
+        {
+            if (HeadlessRun) return;
+            Wear = 0f;
+            Current = EffectiveMax;
+        }
     }
 }

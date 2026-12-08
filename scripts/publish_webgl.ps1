@@ -85,6 +85,14 @@ else {
             $x.SelectNodes("//test-case[@result='Failed']") | ForEach-Object { "  FAIL $($_.fullname)" }
             throw 'EditMode tests failed; not building.'
         }
+
+        # Item 20: Asset & LFS budget gate before kicking off WebGL build.
+        $optScript = Join-Path $PSScriptRoot 'optimize_assets.py'
+        if (Test-Path $optScript) {
+            "Running asset & LFS budget audit ($optScript)"
+            py -3.10 $optScript --fail-on-budget
+            if ($LASTEXITCODE -ne 0) { throw 'Asset & LFS budget audit failed; not building.' }
+        }
     }
 
     $log = Join-Path $root 'Builds\webgl-build.log'

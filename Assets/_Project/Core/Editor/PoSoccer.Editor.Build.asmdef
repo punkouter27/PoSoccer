@@ -2,7 +2,10 @@
     "name": "PoSoccer.Editor.Build",
     "rootNamespace": "PoSoccer.Editor.Build",
     "references": [
-        "PoSoccer.Runtime"
+        "PoSoccer.Runtime",
+        "Unity.Splines",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor"
     ],
     "includePlatforms": [
         "Editor"

@@ -316,6 +316,10 @@ namespace PoSoccer
                 () => Agent_ExpectedGoals.FieldVisible, on => Agent_ExpectedGoals.FieldVisible = on);
 
             Register("skids", "SKIDS", () => Agent_Skids.Visible, on => Agent_Skids.Visible = on);
+
+            // Cleanup Item 16: Keep OVERLAYS tab clean & uncluttered (11 high-signal entries <= 15 capacity).
+            Register("pitchctrl", "CONTROL", () => Agent_PitchControlGPU.Visible, on => Agent_PitchControlGPU.Visible = on);
+            Register("scout", "SCOUT", () => Agent_TacticalScout.Visible, on => Agent_TacticalScout.Visible = on);
         }
     }
 }

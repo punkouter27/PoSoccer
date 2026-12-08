@@ -479,9 +479,10 @@ namespace PoSoccer
             // The training scene has no match, so a frozen 0-0 would only mislead.
             _score.style.display = enableMatchFlow ? DisplayStyle.Flex : DisplayStyle.None;
 
-            _ballControlBlue.style.width = Length.Percent(50);
-            _ballControlRed.style.width = Length.Percent(50);
+            _ballControlBlue.style.scale = new Scale(new Vector3(0.5f, 1f, 1f));
+            _ballControlRed.style.scale = new Scale(new Vector3(0.5f, 1f, 1f));
 
+            Agent_ResponsiveUI.Bind(_root);
             SetWinProbability(0.5f);
 
             // BROADCAST READOUTS OFF BY DEFAULT (2026-09-07, user request; made a
@@ -903,8 +904,8 @@ namespace PoSoccer
             _shownWinPercent = percent;
 
             int drawn = Mathf.Clamp(percent, WINPROB_MIN_VISIBLE, 100 - WINPROB_MIN_VISIBLE);
-            _winProbBlue.style.width = Length.Percent(drawn);
-            _winProbRed.style.width = Length.Percent(100 - drawn);
+            Agent_ResponsiveUI.SetBarScaleX(_winProbBlue, drawn * 0.01f);
+            Agent_ResponsiveUI.SetBarScaleX(_winProbRed, (100 - drawn) * 0.01f);
             _winProbLabel.text = $"BLUE {percent}%  ·  MODEL  ·  RED {100 - percent}%";
         }
 
@@ -1635,8 +1636,8 @@ namespace PoSoccer
             float redShare = dBlue / total;
             if (!Mathf.Approximately(redShare, _shownRedShare))
             {
-                _ballControlBlue.style.width = Length.Percent((1f - redShare) * 100f);
-                _ballControlRed.style.width = Length.Percent(redShare * 100f);
+                Agent_ResponsiveUI.SetBarScaleX(_ballControlBlue, 1f - redShare);
+                Agent_ResponsiveUI.SetBarScaleX(_ballControlRed, redShare);
                 _shownRedShare = redShare;
             }
         }
