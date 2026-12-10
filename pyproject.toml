@@ -18,6 +18,10 @@ extend-exclude = [
 select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["E501"]  # the formatter owns line length; long string literals stay readable
 
+[tool.ruff.lint.isort]
+# scripts/screenshots.py is first-party; pin it so Windows (where SCREENSHOTS/ matches case-insensitively) and Linux CI agree
+known-first-party = ["screenshots"]
+
 [tool.ruff.format]
 quote-style = "double"
 
