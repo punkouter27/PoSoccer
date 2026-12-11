@@ -8,6 +8,7 @@ Unity 6 (`6000.6.9f1`) 2D top-down RL soccer game trained with local Unity ML-Ag
 - **Git:** Work only on `master`; stage explicit paths (avoid committing `ProjectSettings/ProjectSettings.asset` churn). Never edit `.unity` or `.meta` files by hand while Unity is open.
 - **Layout & naming:** Code and assets live under `Assets/_Project/` (`Agent_*`, `Sensor_*`, `Reward_*`, `Editor_*`, `SCN_*`, `PM_*`), pinned by `Agent_EditMode_Naming`. WebGL wrapper is `Assets/WebGLTemplates/Po/index.html`; `/diag` probes live dependencies from `scripts/webgl.json`.
 - **Hosting:** Never run test suites against live Azure; publish locally via `pwsh -File scripts/publish_webgl.ps1` (deploys through `.github/workflows/webgl.yml`).
+- **Agent rules:** Only run tests related to recently changed functionality — never run ALL tests. Always ask 3 follow-up questions on the work just done. Any answer over 100 words must include a simple TL;DR of 20 words or less.
 
 ## References
 
