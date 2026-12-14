@@ -21,16 +21,16 @@ MonoBehaviour:
   kitPattern: 0
   kitColor: {r: 1, g: 1, b: 1, a: 0}
   kitBands: 6
-  brainModel: {fileID: 0}
-  trainingSteps: 0
-  trainingRunId: 
-  trainedOn: 
-  evalWinRate: -1
-  evalEpisodes: 0
-  trainedActionGain: -1
-  trainedInterfaceVersion: 
-  trainedPhysicsVersion: 
-  trainingConfigHash: 
+  brainModel: {fileID: 5022602860645237092, guid: 0bc6f65925025084bb492559dd5a4e1b, type: 3}
+  trainingSteps: 10000190
+  trainingRunId: soccer_p51bot_josh
+  trainedOn: 2026-12-14
+  evalWinRate: 0.9486
+  evalEpisodes: 350
+  trainedActionGain: 1.0
+  trainedInterfaceVersion: iface-2026-10-10
+  trainedPhysicsVersion: phys-2026-10-10
+  trainingConfigHash: 4c3c23ca5f10
   bodyScale: 1
   bodyMass: 75
   staminaModel: 0
@@ -50,6 +50,11 @@ MonoBehaviour:
   useDifferentialBallToGoal: 1
   ballToGoalProgressScale: 0.02
   actionJitterScale: 0.0004
+  actionRateSquaredScale: 0
+  energyPenaltyScale: 0
+  torqueSquaredScale: 0
+  spinSquaredScale: 0
+  footSlideScale: 0
   turnChurnScale: 0
   wallProximityPenalty: 0.00005
   cornerBallPenalty: 0.00006

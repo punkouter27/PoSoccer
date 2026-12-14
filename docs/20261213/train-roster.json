@@ -1,0 +1,37 @@
+{
+  "started": "2026-12-13T20:00:20.5939778-05:00",
+  "finished": "2026-12-14T00:11:36.5298292-05:00",
+  "queue": [
+    "JOSH",
+    "MANZI",
+    "MAYA"
+  ],
+  "done": [
+    "JOSH",
+    "MANZI",
+    "MAYA"
+  ],
+  "grades": {
+    "MANZI": {
+      "run": "soccer_p51bot_manzi",
+      "win": 0.8029,
+      "stale": 0.1543,
+      "pass": false,
+      "episodes": 350
+    },
+    "JOSH": {
+      "run": "soccer_p51bot_josh",
+      "win": 0.9486,
+      "stale": 0.0343,
+      "pass": true,
+      "episodes": 350
+    },
+    "MAYA": {
+      "run": "soccer_p51bot_maya",
+      "win": 0.9686,
+      "stale": 0.0143,
+      "pass": true,
+      "episodes": 350
+    }
+  }
+}

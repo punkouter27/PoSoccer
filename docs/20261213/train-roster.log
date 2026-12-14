@@ -1,0 +1,27 @@
+2026-12-13 20:00:20  roster queue start: JOSH,MANZI,MAYA in 1 batch(es) of up to 3, estimated ~8.6 h
+2026-12-13 20:00:20  build player
+2026-12-13 20:01:46  round p50 : JOSH,MANZI,MAYA (from scratch)
+2026-12-13 21:02:33     [p50] [INFO] JOSH. Step: 10050000. Time Elapsed: 3624.212 s. Mean Reward: -0.155. Std of Reward: 2.551. Training.
+2026-12-13 21:02:33     [p50] [INFO] MANZI. Step: 10050000. Time Elapsed: 3626.998 s. Mean Reward: -0.713. Std of Reward: 2.046. Training.
+2026-12-13 21:02:33     [p50] [INFO] MAYA. Step: 10000000. Time Elapsed: 3619.279 s. Mean Reward: 2.035. Std of Reward: 3.215. Training.
+2026-12-13 22:02:50     [p50] [INFO] JOSH. Step: 20000000. Time Elapsed: 7245.322 s. Mean Reward: 0.453. Std of Reward: 2.953. Training.
+2026-12-13 22:02:50     [p50] [INFO] MANZI. Step: 19950000. Time Elapsed: 7229.175 s. Mean Reward: 0.315. Std of Reward: 2.690. Training.
+2026-12-13 22:02:50     [p50] [INFO] MAYA. Step: 19950000. Time Elapsed: 7242.252 s. Mean Reward: 3.356. Std of Reward: 2.793. Training.
+2026-12-13 23:03:07     [p50] [INFO] JOSH. Step: 29800000. Time Elapsed: 10860.269 s. Mean Reward: 1.889. Std of Reward: 3.050. Training.
+2026-12-13 23:03:07     [p50] [INFO] MANZI. Step: 29800000. Time Elapsed: 10859.927 s. Mean Reward: 1.922. Std of Reward: 2.972. Training.
+2026-12-13 23:03:07     [p50] [INFO] MAYA. Step: 29750000. Time Elapsed: 10851.386 s. Mean Reward: 4.296. Std of Reward: 2.434. Training.
+2026-12-13 23:06:55  round p51bot : JOSH,MANZI,MAYA (from own p50)
+2026-12-14 00:08:33  rebuild player and grade JOSH,MANZI,MAYA over 350 episodes
+2026-12-14 00:10:14     Eval 'soccer_p51bot_josh': 350 episodes | blue 332 / red 6 / stale 12 | win-rate 94.9% | mean steps 2,849
+2026-12-14 00:10:14       stamped Reward_JOSH.asset: 94.9% over 350 episodes
+2026-12-14 00:10:14     PASS: acceptance bar met (>=80% wins, <=10% stalemates).
+2026-12-14 00:10:14     JOSH: 94.9% wins, 3.4% stale -> PASS
+2026-12-14 00:11:03     Eval 'soccer_p51bot_manzi': 350 episodes | blue 281 / red 15 / stale 54 | win-rate 80.3% | mean steps 3,811
+2026-12-14 00:11:03       stamped Reward_MANZI.asset: 80.3% over 350 episodes
+2026-12-14 00:11:03     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 00:11:03     MANZI: 80.3% wins, 15.4% stale -> below bar
+2026-12-14 00:11:36     Eval 'soccer_p51bot_maya': 350 episodes | blue 339 / red 6 / stale 5 | win-rate 96.9% | mean steps 2,142
+2026-12-14 00:11:36       stamped Reward_MAYA.asset: 96.9% over 350 episodes
+2026-12-14 00:11:36     PASS: acceptance bar met (>=80% wins, <=10% stalemates).
+2026-12-14 00:11:36     MAYA: 96.9% wins, 1.4% stale -> PASS
+2026-12-14 00:11:36  roster queue done
