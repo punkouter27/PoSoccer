@@ -147,6 +147,21 @@ namespace PoSoccer
         public static Color Team(Agent_Soccer.Team team)
             => team == Agent_Soccer.Team.Blue ? Blue : Red;
 
+        /// <summary>
+        /// The human player's body (2026-12-14, owner: "the human player being a bright
+        /// blue"). Fixed in every colour-vision mode: it has to stand out from the
+        /// darker AI blue whatever the team pair is.
+        /// </summary>
+        public static readonly Color HumanBlue = new(0.25f, 0.85f, 1f);
+
+        /// <summary>
+        /// Plain-kit body colour for an AI player (2026-12-14: every player is simply
+        /// red or blue). Blue bodies are darkened so the bright human body reads as
+        /// different at a glance; red uses the team colour as it is.
+        /// </summary>
+        public static Color Body(Agent_Soccer.Team team)
+            => team == Agent_Soccer.Team.Blue ? Color.Lerp(Blue, Color.black, 0.3f) : Red;
+
         /// <summary>Short label for the settings button; also used in tests.</summary>
         public static string Label(Mode mode)
         {

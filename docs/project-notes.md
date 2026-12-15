@@ -251,14 +251,13 @@ itself with a Brier figure and appends every shot to `xg_shots.csv` for a later 
 `Agent_Skids` (**G**) draws streaks from `Agent_Soccer.LateralSlipSpeed` and a measured g
 from `GroundForce`. Both are code-installed, match only.
 
-**Characters, voices, tournament (2026-11-08)**: 16 characters with faces
+**Characters, voices (2026-11-08; cups removed 2026-12-14)**: 16 characters with faces
 (`docs/players.md`; `Agent_Faces` draws the face with the chin toward the front), each
 with a voice set of HAPPY / ANGRY / HURT / INSULT x 5 lines x 5 levels (`Agent_Voices`).
 WAVs live in `Resources/Voices`; any missing sound is synthesised by `Agent_VoiceSynth`
-(`docs/voices.md`). The menu (2026-11-09) is a 4 x 4 grid of the 16 faces (untrained ones
-greyed, IN TRAINING) and four modes: 1v1, 4v4, 1v1 CUP (16-slot bracket plus BYEs) and
-4v4 CUP (four Elo-drafted teams of four, 4-slot bracket, needs 8 trained). Cups auto-play
-to a champion; Elo counts 1v1 matches only (`docs/tournament.md`).
+(`docs/voices.md`). Since 2026-12-14 the game is 4v4 only: the menu is PLAY 4v4 (the human
+in Blue slot 0) and WATCH 4v4, players wear plain red/blue kits, and the 1v1 mode, the cups,
+the character grid, ELO, CARDS and GALLERY on the menu were removed (README "Game").
 `Agent_MatchIntro` shows the versus card at kickoff. Elo and bracket files are never
 written under batchmode.
 

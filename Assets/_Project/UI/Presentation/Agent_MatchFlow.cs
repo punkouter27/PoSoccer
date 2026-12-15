@@ -111,7 +111,7 @@ namespace PoSoccer
                 else redNames.Add(pname);
             }
 
-            string format = Agent_Tournament.InMatch ? Agent_Tournament.CupName : $"{blueNames.Count}v{redNames.Count}";
+            string format = $"{blueNames.Count}v{redNames.Count}";
             Agent_MatchLifecycle.EmitMatchStart(null, format, blueNames.ToArray(), redNames.ToArray(),
                 _hud != null ? _hud.matchGoals : 3);
 
@@ -236,7 +236,7 @@ namespace PoSoccer
                         if (a.team == Agent_Soccer.Team.Blue) bList.Add(n);
                         else rList.Add(n);
                     }
-                    string fmt = Agent_Tournament.InMatch ? Agent_Tournament.CupName : $"{bList.Count}v{rList.Count}";
+                    string fmt = $"{bList.Count}v{rList.Count}";
                     Agent_MatchLifecycle.EmitMatchComplete(fmt, matchWinner, _hud.BlueScore, _hud.RedScore,
                         Time.timeSinceLevelLoad, bList.ToArray(), rList.ToArray());
                     await FullTimeAsync(token);

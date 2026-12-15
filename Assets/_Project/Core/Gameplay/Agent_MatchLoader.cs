@@ -134,7 +134,7 @@ namespace PoSoccer
                 var profile = isHuman
                     ? Agent_HumanController.GetOrCreateProfile()
                     : (Agent_MatchSetup.Get(team, slot) ?? (slot == 1 ? default1 : default0));
-                Apply(squad[slot], profile, isHuman);
+                Apply(squad[slot], PlainKit(profile, team, isHuman), isHuman);
                 Place(squad[slot], team, slot, size, half);
                 // Clones are built inactive so their policy initializes only once
                 // the profile, brain and team are all in place.
@@ -185,6 +185,29 @@ namespace PoSoccer
             t.localPosition = new Vector3(x, y, t.localPosition.z);
             // Face the opponent half.
             t.localRotation = Quaternion.Euler(0f, 0f, team == Agent_Soccer.Team.Blue ? 0f : 180f);
+        }
+
+        /// <summary>
+        /// The plain red / blue look (<see cref="Agent_MatchSetup.PlainKits"/>): a runtime
+        /// copy of the profile with no face, no kit pattern and the team body colour
+        /// (bright blue for the human). A copy, never the asset itself: an edit to a
+        /// ScriptableObject asset in play mode is saved into the project. Rewards, brain,
+        /// name and physique are copied unchanged, so play is exactly what was trained.
+        /// Training and eval keep the asset (nothing is drawn there anyway).
+        /// </summary>
+        static Reward_Settings PlainKit(Reward_Settings profile, Agent_Soccer.Team team, bool isHuman)
+        {
+            if (!Agent_MatchSetup.PlainKits || profile == null) return profile;
+            if (Agent_EvalStats.EvalMode || Unity.MLAgents.Academy.Instance.IsCommunicatorOn) return profile;
+
+            var kit = Instantiate(profile);
+            kit.name = profile.name;
+            kit.hideFlags = HideFlags.DontSave;
+            kit.faceTexture = null;
+            kit.kitPattern = Reward_Settings.KitPattern.None;
+            kit.kitColor = new Color(1f, 1f, 1f, 0f);
+            kit.playerColor = isHuman ? Agent_Palette.HumanBlue : Agent_Palette.Body(team);
+            return kit;
         }
 
         static void Apply(Agent_Soccer agent, Reward_Settings profile, bool isHuman = false)

@@ -165,9 +165,7 @@ namespace PoSoccer.Tests
             string[] required =
             {
                 "safe", "header", "footer", "title", "brain-note",
-                "modes", "mode-1v1", "mode-4v4", "mode-cup1", "mode-cup4",
-                "lineup", "seats-blue", "seats-red", "cup-info", "grid",
-                "pitch-note", "play", "random", "options", "back-hint",
+                "play-row", "play", "watch", "pitch-note", "options", "back-hint",
             };
 
             foreach (string name in required)

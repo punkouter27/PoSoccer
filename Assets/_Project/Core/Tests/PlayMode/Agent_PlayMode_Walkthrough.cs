@@ -160,7 +160,7 @@ namespace PoSoccer.Tests
 
             for (int lap = 1; lap <= 2; lap++)
             {
-                Click(FindButton("PLAY"), $"lap {lap} PLAY");
+                Click(FindButton("WATCH 4v4"), $"lap {lap} WATCH 4v4");
                 yield return Frames(2);
                 yield return Realtime(0.3f);
                 yield return Capture($"lap{lap}_match_open");
@@ -212,7 +212,7 @@ namespace PoSoccer.Tests
         }
 
         [UnityTest]
-        public IEnumerator Walkthrough_OnePlayerMode_1v1And4v4()
+        public IEnumerator Walkthrough_OnePlayerMode_Two4v4Matches()
         {
             _dir = System.Environment.GetEnvironmentVariable(CAPTURE_DIR_VAR);
             if (string.IsNullOrEmpty(_dir)) Assert.Ignore($"Capture tool: set {CAPTURE_DIR_VAR} to run it.");
@@ -222,17 +222,14 @@ namespace PoSoccer.Tests
             Agent_MatchSetup.Clear();
             try
             {
-                // --- 1. Menu: Enable 1P Mode in 1v1 ---
+                // --- 1. Menu (4v4 only since 2026-12-14) ---
                 SceneManager.LoadScene("SCN_Menu");
                 yield return Frames(10);
                 yield return Realtime(0.5f);
+                yield return Capture("1p_menu");
 
-                Click(FindButton("1P: OFF"), "enable 1P mode");
-                yield return Frames(3);
-                yield return Capture("1p_menu_1v1");
-
-                // --- 2. 1v1 Match in 1P Mode ---
-                Click(FindButton("PLAY"), "start 1P 1v1 match");
+                // --- 2. First PLAY 4v4 match (the human in Blue slot 0) ---
+                Click(FindButton("PLAY 4v4"), "start first 1P 4v4 match");
                 yield return Frames(6);
                 yield return Capture("1p_1v1_match_open");
 
@@ -291,18 +288,14 @@ namespace PoSoccer.Tests
                     yield return Capture($"1p_1v1_end_{tab.ToLowerInvariant()}");
                 }
 
-                // Return to Menu and switch to 4v4 while 1P: YOU stays active.
-                Click(FindButton(Agent_HUD.LINEUP_TEXT), "1v1 back to menu");
+                // Return to Menu for a second PLAY 4v4 match.
+                Click(FindButton(Agent_HUD.LINEUP_TEXT), "first match back to menu");
                 yield return Frames(10);
                 yield return Realtime(0.5f);
                 Assert.AreEqual("SCN_Menu", SceneManager.GetActiveScene().name);
 
-                Click(FindButton("4v4"), "switch to 4v4");
-                yield return Frames(3);
-                yield return Capture("1p_menu_4v4");
-
                 // --- 3. 4v4 Match in 1P Mode (1 Human + 3 AI Blue vs 4 AI Red) ---
-                Click(FindButton("PLAY"), "start 1P 4v4 match");
+                Click(FindButton("PLAY 4v4"), "start second 1P 4v4 match");
                 yield return Frames(6);
 
                 hud = Object.FindAnyObjectByType<Agent_HUD>();

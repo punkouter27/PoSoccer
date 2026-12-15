@@ -234,10 +234,16 @@ namespace PoSoccer
         void Awake()
         {
             ApplyConfiguredSeed();
-            // Squad first, so the players it clones are on the pitch when the profile
-            // override below walks the children.
-            ApplyTrainingSquad();
+            // Profile FIRST, then squad (fixed 2026-12-14). ResizeTrainingSide activates
+            // each clone as it makes it, so the clone's Agent_Soccer.Awake locks in its
+            // behavior name and model right there. With the squad first, every clone kept
+            // the scene's STANDARD name and brain: a -Squad 4 grade of MATT fielded one MATT
+            // and three STANDARDs, and training any profile but STANDARD at -Squad N died
+            // with "behavior name STANDARD has not been specified". Overriding the
+            // authored players first means the clones copy the overridden profile, brain
+            // name and (in eval) model.
             ApplyProfileOverride();
+            ApplyTrainingSquad();
             // Ball and pitch colliders onto their physics layers before any sensor
             // casts. Players stamp their own (team-dependent) layer in their Awake.
             Agent_Layers.StampPitch(this);
@@ -363,6 +369,14 @@ namespace PoSoccer
             int size = SquadForPitch(pattern, ordinal);
             ResizeTrainingSide(Agent_Soccer.Team.Blue, size);
             ResizeTrainingSide(Agent_Soccer.Team.Red, size);
+
+            // 2026-12-14: train (and grade) on the pitch the game plays, not the authored
+            // one. The goal follows (ResizePitch sets defaultGoalWidth), so a config that
+            // also drives `goal_width` would override it - the 4v4 configs leave it out.
+            if (Agent_RunConfig.IsOne(Agent_RunConfig.GAME_PITCH))
+            {
+                ResizePitch(Agent_PitchSizing.HalfExtentsFor(size, size));
+            }
 
             // Discovery happens once here, from the resized hierarchy, so Start never
             // sees a doomed player or misses a clone. Inactive children are skipped.

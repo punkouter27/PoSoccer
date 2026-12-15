@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Reward_MANZI
   m_EditorClassIdentifier: 
   playerName: MANZI
+  evalEpisodes4v4: 350
+  evalWinRate4v4: 0.44
   personalityNotes: 'THE ROCK. Biggest fear of conceding and the strongest screening reward: a keeper in outfield clothes.'
   playerColor: {r: 0.15, g: 0.5, b: 0.45, a: 1}
   faceTexture: {fileID: 2800000, guid: e956391001fdba940b73ec84f8f5a83d, type: 3}
@@ -22,15 +24,15 @@ MonoBehaviour:
   kitColor: {r: 1, g: 1, b: 1, a: 0}
   kitBands: 6
   brainModel: {fileID: 5022602860645237092, guid: 18101e9f305302e43a5e7085fb3eb59b, type: 3}
-  trainingSteps: 10000028
-  trainingRunId: soccer_p51bot_manzi
+  trainingSteps: 10001256
+  trainingRunId: soccer_p52team4_manzi
   trainedOn: 2026-12-14
-  evalWinRate: 0.8029
-  evalEpisodes: 350
+  evalWinRate: -1
+  evalEpisodes: 0
   trainedActionGain: 1.0
   trainedInterfaceVersion: iface-2026-10-10
   trainedPhysicsVersion: phys-2026-10-10
-  trainingConfigHash: a88ea7f80ca1
+  trainingConfigHash: 4f50764ea39e
   bodyScale: 1
   bodyMass: 75
   staminaModel: 0

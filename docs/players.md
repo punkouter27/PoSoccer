@@ -43,8 +43,10 @@ skills are play style only: reward weights on a STANDARD body.
 | TONG | Wildcard: touch-hungry, careless near walls, indifferent to draws | untrained |
 | VELEZ | Poacher: biggest scoring reward, half the assist | untrained |
 
-An untrained character has no brain. It isn't offered in the pickers, and its tournament
-slot is a BYE until it is trained (one brain per character, from scratch, per AGENTS.md).
+An untrained character has no brain and is left out of the match pool until it is trained (one
+brain per character, from scratch, per AGENTS.md). Since 2026-12-14 the pool is the 8 best-graded
+trained characters, drawn at random into 4v4 lineups, and every player wears a plain red or blue
+kit, so faces and names are no longer shown in a match (README "Game").
 Each character also has a voice: see `docs/voices.md`.
 
 **Balance for the new 13.** Their four terminal stakes (`goalScorer + assist +

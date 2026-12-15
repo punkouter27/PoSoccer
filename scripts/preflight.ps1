@@ -43,7 +43,10 @@ if (-not $InEditor) {
     }
     else {
         # Judge the build by its data files, never the .exe mtime (CLAUDE.md "Builds").
-        $built = Get-ChildItem $dataDir -Filter "*.assets" -ErrorAction SilentlyContinue |
+        # Script DLLs count too (2026-12-14): a C#-only change makes Unity run a
+        # script-only build that rewrites _Data/Managed/*.dll and leaves *.assets alone.
+        $built = @(Get-ChildItem $dataDir -Filter "*.assets" -ErrorAction SilentlyContinue) +
+                 @(Get-ChildItem (Join-Path $dataDir "Managed") -Filter "*.dll" -ErrorAction SilentlyContinue) |
                  Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
         if (-not $built) {
             $failures.Add("No $dataDir\*.assets: the build is incomplete.")

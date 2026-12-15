@@ -27,7 +27,11 @@ $dataDir = Join-Path (Split-Path $outPath -Parent) ((Split-Path $outPath -LeafBa
 # own prior timestamp.
 function Get-NewestDataStamp($dir) {
     if (-not (Test-Path $dir)) { return [datetime]::MinValue }
-    $newest = Get-ChildItem $dir -Filter "*.assets" -ErrorAction SilentlyContinue |
+    # The script DLLs count too (2026-12-14): when only C# changed, Unity runs a
+    # script-only build that rewrites _Data/Managed/*.dll and leaves .exe and .assets
+    # alone, which this check used to report as "no new artifact".
+    $newest = @(Get-ChildItem $dir -Filter "*.assets" -ErrorAction SilentlyContinue) +
+              @(Get-ChildItem (Join-Path $dir "Managed") -Filter "*.dll" -ErrorAction SilentlyContinue) |
               Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
     if ($newest) { return $newest.LastWriteTimeUtc }
     return [datetime]::MinValue

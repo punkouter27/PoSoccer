@@ -8,7 +8,7 @@ namespace PoSoccer.Tests
 {
     /// <summary>
     /// Verification suite for the 8-player (4v4 max) roster reduction and all 15 Section-5 deliverables:
-    ///   - Tournament & Match Engine: Single/Double/FFA bracket scheduler, 0.5x..4x + HeadlessFastForward
+    ///   - Match Engine (the bracket scheduler was removed with the cups, 2026-12-14): 0.5x..4x + HeadlessFastForward
     ///     sim speed preserving fixed 0.01s physics & 8-tick AI determinism, decoupled match lifecycle hooks.
     ///   - Structured Persistence & Elo Tracking: base 1200 / K=32, schema_version=2, match history & streaks,
     ///     atomic write-and-swap + .bak rotation + corruption recovery, deterministic v1->v2 migration & boundaries.
@@ -20,91 +20,6 @@ namespace PoSoccer.Tests
     /// </summary>
     public sealed class Agent_EditMode_Section5Matrix
     {
-        // -- 1. Bracket Scheduler (Single, Double, FFA + Byes + JSON) -------------
-
-        void SingleElimination_SeedsDeterministically_HandlesByes_AndCrownsChampion()
-        {
-            var ratings = new Dictionary<string, float>
-            {
-                ["A"] = 1400f, ["B"] = 1350f, ["C"] = 1300f, ["D"] = 1250f, ["E"] = 1200f,
-            };
-            var bracket = Agent_BracketScheduler.Create(
-                BracketFormat.SingleElimination,
-                new[] { "E", "C", "A", "D", "B" },
-                name => ratings[name]);
-
-            Assert.AreEqual(8, bracket.bracketSize);
-            Assert.AreEqual(5, bracket.entrantCount);
-            CollectionAssert.AreEqual(new[] { "A", "B", "C", "D", "E" }, bracket.seeds);
-
-            int played = 0;
-            while (bracket.TryNextMatch(out var next))
-            {
-                Assert.IsTrue(bracket.RecordResult(next.matchId, 2, 1));
-                played++;
-            }
-            Assert.AreEqual(4, played, "5 entrants in single elimination play exactly N-1 = 4 matches");
-            Assert.IsTrue(bracket.finished);
-            Assert.IsFalse(string.IsNullOrEmpty(bracket.champion));
-
-            // JSON round-trip preserves full bracket state.
-            var restored = Agent_BracketScheduler.FromJson(bracket.ToJson());
-            Assert.IsNotNull(restored);
-            Assert.AreEqual(bracket.champion, restored.champion);
-            Assert.AreEqual(bracket.matches.Count, restored.matches.Count);
-        }
-
-        void DoubleElimination_RunsWinnersLosersAndGrandFinalReset()
-        {
-            var entrants = new[] { "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8" };
-            var bracket = Agent_BracketScheduler.Create(BracketFormat.DoubleElimination, entrants);
-            Assert.AreEqual(8, bracket.bracketSize);
-
-            int played = 0;
-            bool resetTriggered = false;
-            while (bracket.TryNextMatch(out var next))
-            {
-                if (next.matchId == "GF-1")
-                {
-                    // Have Losers champion (red) win GF-1 to prove bracket reset fires.
-                    Assert.IsTrue(bracket.RecordResult(next.matchId, 0, 2));
-                    Assert.IsFalse(bracket.finished, "GF-1 upset must trigger GF-RESET");
-                    resetTriggered = true;
-                }
-                else
-                {
-                    Assert.IsTrue(bracket.RecordResult(next.matchId, 2, 1));
-                }
-                played++;
-                Assert.Less(played, 30, "guard against infinite loop");
-            }
-
-            Assert.IsTrue(resetTriggered, "GF-RESET should have been played");
-            Assert.AreEqual(15, played, "8-player double elimination with reset plays 2N-1 = 15 matches");
-            Assert.IsTrue(bracket.finished);
-            Assert.IsFalse(string.IsNullOrEmpty(bracket.champion));
-        }
-
-        void FreeForAll_HandlesOddCountByes_AndComputesStandings()
-        {
-            var bracket = Agent_BracketScheduler.Create(BracketFormat.FreeForAll, new[] { "A", "B", "C", "D", "E" });
-            int played = 0;
-            while (bracket.TryNextMatch(out var next))
-            {
-                // Make A always win, others split by blue advantage.
-                int bScore = next.blue == "A" ? 3 : next.red == "A" ? 0 : 2;
-                int rScore = next.red == "A" ? 3 : next.blue == "A" ? 0 : 1;
-                Assert.IsTrue(bracket.RecordResult(next.matchId, bScore, rScore));
-                played++;
-            }
-
-            Assert.AreEqual(10, played, "5-player round-robin has C(5,2)=10 real matches");
-            Assert.IsTrue(bracket.finished);
-            Assert.AreEqual("A", bracket.champion);
-            Assert.AreEqual(12, bracket.standings[0].points);
-            Assert.AreEqual(4, bracket.standings[0].wins);
-        }
-
         // -- 2. Simulation Speed Controller ---------------------------------------
 
         void SimSpeed_CoversAllPresets_AndPreservesFixedTimestepDeterminism()
@@ -392,9 +307,6 @@ namespace PoSoccer.Tests
         [Test]
         public void AllChecks()
         {
-            SingleElimination_SeedsDeterministically_HandlesByes_AndCrownsChampion();
-            DoubleElimination_RunsWinnersLosersAndGrandFinalReset();
-            FreeForAll_HandlesOddCountByes_AndComputesStandings();
             SimSpeed_CoversAllPresets_AndPreservesFixedTimestepDeterminism();
             MatchLifecycle_FiresHooksInOrder_AndIsolatesFaultySubscribers();
             Persistence_AtomicWriteSwap_BackupRotation_CorruptRecovery_AndEloMigration();

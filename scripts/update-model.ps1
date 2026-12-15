@@ -82,6 +82,8 @@ Set-ProfileField $profileAsset 'trainingRunId' $RunId
 Set-ProfileField $profileAsset 'trainedOn' (Get-Date -Format 'yyyy-MM-dd')
 Set-ProfileField $profileAsset 'evalWinRate' '-1'
 Set-ProfileField $profileAsset 'evalEpisodes' '0'
+Set-ProfileField $profileAsset 'evalWinRate4v4' '-1'
+Set-ProfileField $profileAsset 'evalEpisodes4v4' '0'
 
 # ActionGain provenance. Read from the SOURCE rather than hardcoded here, because a
 # constant duplicated into a deploy script is exactly how the value silently diverges

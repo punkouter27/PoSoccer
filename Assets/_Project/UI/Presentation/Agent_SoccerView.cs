@@ -75,7 +75,9 @@ namespace PoSoccer
             // single letter drawn ON the body, which sat over the face photo). The
             // tag stays upright and below the square however the body turns
             // (Agent_NameTag). Skipped when showPlayerLabel = false (clean-pitch option).
-            if (showPlayerLabel && !string.IsNullOrEmpty(rewards.playerName) && root.Find("Label") == null)
+            // Also skipped under plain kits (2026-12-14): players are just red and blue.
+            if (showPlayerLabel && !Agent_MatchSetup.PlainKits &&
+                !string.IsNullOrEmpty(rewards.playerName) && root.Find("Label") == null)
             {
                 var labelGo = new GameObject("Label");
                 labelGo.transform.SetParent(root, false);

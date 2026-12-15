@@ -15,7 +15,7 @@ namespace PoSoccer.Tests
     ///   - driver tags on the chips only when the pitch mixes bot and brain;
     ///   - the upper-right SETTINGS opening the sheet over the HUD (so the HUD's
     ///     own refresh runs after a change);
-    ///   - the result screen's two ways on: REMATCH and CHANGE LINEUP.
+    ///   - the result screen's two ways on: REMATCH and MENU.
     /// </summary>
     // Explicit per-test cap (UTF default 180 s); the waits inside are condition-based with their own caps.
     [Timeout(600000)]
@@ -180,10 +180,10 @@ namespace PoSoccer.Tests
                 if (button.text == Agent_HUD.LINEUP_TEXT) lineup = true;
             });
             Assert.IsTrue(rematch, "The result screen has no REMATCH.");
-            Assert.IsTrue(lineup, "The result screen has no CHANGE LINEUP.");
+            Assert.IsTrue(lineup, "The result screen has no MENU button.");
         }
 
-        public IEnumerator OnePlayerMode_TogglesFromMenu_AndDrivesGenericBlueBoxIn1v1And4v4()
+        public IEnumerator PlayButton_StartsA4v4WithTheHumanAsTheBrightBlueBox()
         {
             bool previousBroadcast = Agent_HUD.BroadcastEnabled;
             Agent_HUD.BroadcastEnabled = false;
@@ -198,17 +198,8 @@ namespace PoSoccer.Tests
                 Assert.IsNotNull(menu, "No Agent_MainMenu in SCN_Menu");
                 var menuRoot = menu.GetComponent<UIDocument>().rootVisualElement;
 
-                var toggle1P = menuRoot.Q<Button>("toggle-1p");
-                Assert.IsNotNull(toggle1P, "SCN_Menu has no toggle-1p button");
+                // 4v4 only (2026-12-14): PLAY 4v4 puts the human in Blue slot 0.
                 Assert.IsFalse(menu.HumanMode, "Menu should default to AI vs AI after ForgetLineup");
-
-                // Toggle 1P ON in 4v4 mode and launch match.
-                Click(menuRoot.Q<Button>("mode-4v4"));
-                yield return null;
-                Click(toggle1P);
-                yield return null;
-                Assert.IsTrue(menu.HumanMode, "Clicking toggle-1p did not enable HumanMode");
-
                 Click(menuRoot.Q<Button>("play"));
                 for (int i = 0; i < 6; i++) yield return null;
 
@@ -238,6 +229,20 @@ namespace PoSoccer.Tests
                 var face = humanAgent.transform.Find("Face");
                 Assert.IsTrue(face == null || !face.gameObject.activeSelf,
                     "Human player must be a generic Blue box with no active Face sprite");
+
+                // Plain kits (2026-12-14): the human is bright blue; every AI is its team
+                // colour with no face and no name tag.
+                Assert.AreEqual(Agent_Palette.HumanBlue, humanAgent.GetComponent<SpriteRenderer>().color,
+                    "The human player's body must be bright blue");
+                foreach (var agent in env.agents)
+                {
+                    if (agent == null || agent == humanAgent) continue;
+                    Assert.AreEqual(Agent_Palette.Body(agent.team), agent.GetComponent<SpriteRenderer>().color,
+                        $"{agent.name} must wear the plain {agent.team} kit");
+                    var aiFace = agent.transform.Find("Face");
+                    Assert.IsTrue(aiFace == null || !aiFace.gameObject.activeSelf, $"{agent.name} shows a face photo");
+                    Assert.IsNull(agent.transform.Find("Label"), $"{agent.name} shows a name tag");
+                }
 
                 // Release opening countdown freeze and test live screen-relative movement + kick.
                 Agent_TimeFreeze.ReleaseAll();
@@ -342,7 +347,7 @@ namespace PoSoccer.Tests
             yield return TearDown();
             yield return TheResultScreen_OffersRematchAndChangeLineup();
             yield return TearDown();
-            yield return OnePlayerMode_TogglesFromMenu_AndDrivesGenericBlueBoxIn1v1And4v4();
+            yield return PlayButton_StartsA4v4WithTheHumanAsTheBrightBlueBox();
         }
     }
 }

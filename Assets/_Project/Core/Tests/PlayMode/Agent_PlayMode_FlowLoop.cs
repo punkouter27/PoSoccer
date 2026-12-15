@@ -177,7 +177,7 @@ namespace PoSoccer.Tests
                 string where = $"Lap {lap}/{LAPS}";
 
                 // ---------- Menu -> Match ----------
-                Click(FindButton(RootOf<Agent_MainMenu>(), "PLAY"), where + " PLAY");
+                Click(FindButton(RootOf<Agent_MainMenu>(), "WATCH 4v4"), where + " WATCH 4v4");
                 yield return Frames(4);
 
                 Assert.AreEqual("SCN_Exhibition", SceneManager.GetActiveScene().name,
@@ -240,7 +240,7 @@ namespace PoSoccer.Tests
 
                 // ---------- Full time -> Menu ----------
                 var hudRoot = hud.GetComponent<UIDocument>().rootVisualElement;
-                Click(FindButton(hudRoot, Agent_HUD.LINEUP_TEXT), where + " end-panel CHANGE LINEUP");
+                Click(FindButton(hudRoot, Agent_HUD.LINEUP_TEXT), where + " end-panel MENU");
                 yield return Frames(4);
 
                 AssertCleanMenu(where);

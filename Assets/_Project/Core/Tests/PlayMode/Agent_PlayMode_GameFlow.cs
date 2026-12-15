@@ -144,8 +144,8 @@ namespace PoSoccer.Tests
 
             var menuRoot = menuDoc.rootVisualElement;
             Button play = null;
-            menuRoot.Query<Button>().ForEach(b => { if (b.text == "PLAY") play = b; });
-            Assert.IsNotNull(play, "No PLAY button in the menu - the entry point is broken");
+            menuRoot.Query<Button>().ForEach(b => { if (b.text == "WATCH 4v4") play = b; });
+            Assert.IsNotNull(play, "No WATCH 4v4 button in the menu - the entry point is broken");
             Assert.IsNotNull(play.clickable, "PLAY button has no click handler bound");
 
             // ---------- 2. Menu -> Gameplay ----------
@@ -209,7 +209,7 @@ namespace PoSoccer.Tests
             var rematch = FindButton(root, "REMATCH");
             Assert.IsNotNull(rematch, "End panel has no REMATCH button - the loop is a dead end");
             Assert.IsNotNull(FindButton(root, Agent_HUD.LINEUP_TEXT),
-                "End panel has no CHANGE LINEUP button - the only other way out of a finished match");
+                "End panel has no MENU button - the only other way out of a finished match");
 
             // Clicked, not simulated. REMATCH owns two things the test used to do
             // on its behalf - releasing every freeze holder and reloading the
@@ -314,7 +314,7 @@ namespace PoSoccer.Tests
             SceneManager.LoadScene("SCN_Menu");
             yield return Frames(3);
 
-            Click(FindButton(RootOf<Agent_MainMenu>(), "PLAY"));
+            Click(FindButton(RootOf<Agent_MainMenu>(), "WATCH 4v4"));
             yield return Frames(4);
 
             var env = Object.FindAnyObjectByType<Agent_EnvController>();

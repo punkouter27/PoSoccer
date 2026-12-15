@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Reward_JOSH
   m_EditorClassIdentifier: 
   playerName: JOSH
+  evalEpisodes4v4: 350
+  evalWinRate4v4: 0.5
   personalityNotes: 'THE GRINDER. The deepest stalemate penalty on the roster: chases a result to the final whistle.'
   playerColor: {r: 0.4, g: 0.25, b: 0.6, a: 1}
   faceTexture: {fileID: 2800000, guid: 32c009621abb30945b928dc63621e49b, type: 3}
@@ -22,15 +24,15 @@ MonoBehaviour:
   kitColor: {r: 1, g: 1, b: 1, a: 0}
   kitBands: 6
   brainModel: {fileID: 5022602860645237092, guid: 0bc6f65925025084bb492559dd5a4e1b, type: 3}
-  trainingSteps: 10000190
-  trainingRunId: soccer_p51bot_josh
+  trainingSteps: 10000760
+  trainingRunId: soccer_p52team4_josh
   trainedOn: 2026-12-14
-  evalWinRate: 0.9486
-  evalEpisodes: 350
+  evalWinRate: -1
+  evalEpisodes: 0
   trainedActionGain: 1.0
   trainedInterfaceVersion: iface-2026-10-10
   trainedPhysicsVersion: phys-2026-10-10
-  trainingConfigHash: 4c3c23ca5f10
+  trainingConfigHash: 395548d87523
   bodyScale: 1
   bodyMass: 75
   staminaModel: 0

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Reward_JH
   m_EditorClassIdentifier: 
   playerName: JH
+  evalEpisodes4v4: 350
+  evalWinRate4v4: 0.4657
   personalityNotes: 'THE SNIPER. Four times the shot-speed bonus and double the ball-to-goal velocity term: long, hard shots.'
   playerColor: {r: 0.95, g: 0.75, b: 0.1, a: 1}
   faceTexture: {fileID: 2800000, guid: 6e4713ee87898b24e9669e3be5f0d5bd, type: 3}

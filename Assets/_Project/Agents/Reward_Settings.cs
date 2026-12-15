@@ -91,6 +91,14 @@ namespace PoSoccer
         public float evalWinRate = -1f;
         [Tooltip("Episode count behind evalWinRate (sample size for the number above).")]
         public int evalEpisodes;
+        [Tooltip("4v4 win rate (2026-12-14): four copies of this brain against four bot v1 on the " +
+                 "game's 4v4 pitch (evaluate.ps1 -Squad 4 with POSOCCER_GAME_PITCH=1). The game is " +
+                 "4v4 only, so the menu ranks its match pool by this. -1 = never measured; " +
+                 "bot vs bot scores about 0.29.")]
+        [Range(-1f, 1f)]
+        public float evalWinRate4v4 = -1f;
+        [Tooltip("Episode count behind evalWinRate4v4.")]
+        public int evalEpisodes4v4;
 
         /// <summary>
         /// The <see cref="Agent_Soccer.ActionGain"/> in force when this brainModel was

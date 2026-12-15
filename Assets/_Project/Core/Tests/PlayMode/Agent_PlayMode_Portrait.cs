@@ -415,7 +415,7 @@ namespace PoSoccer.Tests
             Assert.IsNotNull(safe, "Menu template has no 'safe' container");
 
             Button play = null;
-            root.Query<Button>().ForEach(b => { if (b.text == "PLAY") play = b; });
+            root.Query<Button>().ForEach(b => { if (b.text == "PLAY 4v4") play = b; });
             Assert.IsNotNull(play, "Menu has no PLAY button");
 
             Rect playRect = play.worldBound;

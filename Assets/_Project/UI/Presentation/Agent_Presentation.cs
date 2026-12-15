@@ -142,7 +142,7 @@ namespace PoSoccer
 
             // Character voices and the tournament hand-off.
             if (go.GetComponent<Agent_Voices>() == null) go.AddComponent<Agent_Voices>();
-            if (go.GetComponent<Agent_TournamentMatch>() == null) go.AddComponent<Agent_TournamentMatch>();
+            if (go.GetComponent<Agent_MatchResult>() == null) go.AddComponent<Agent_MatchResult>();
             if (go.GetComponent<Agent_MatchIntro>() == null) go.AddComponent<Agent_MatchIntro>();
             if (go.GetComponent<Agent_Weather>() == null) go.AddComponent<Agent_Weather>();
 

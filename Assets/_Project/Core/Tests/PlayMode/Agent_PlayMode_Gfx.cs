@@ -204,10 +204,7 @@ namespace PoSoccer.Tests
         /// </summary>
         public IEnumerator Menu_BuildsFromItsTemplate()
         {
-            // The menu restores the last lineup that was PLAYED, and PlayerPrefs
-            // are shared with every play session on this machine - so "a freshly
-            // loaded menu shows the 2v2 preset", which this test asserts below, is
-            // only true once that memory is cleared.
+            // PlayerPrefs are shared with every play session on this machine.
             Agent_MainMenu.ForgetLineup();
             SceneManager.LoadScene("SCN_Menu");
             yield return null;
@@ -223,44 +220,16 @@ namespace PoSoccer.Tests
             Assert.IsNotNull(root.Q<Label>("title"),
                 "The template never cloned - the menu is a blank screen.");
 
+            // 4v4 only (2026-12-14): PLAY 4v4 (you + 3 AI) and WATCH 4v4 (8 AI), each
+            // live as soon as the pool holds enough trained characters.
             var play = root.Q<Button>("play");
-            Assert.IsNotNull(play, "No PLAY button.");
-            // A forgotten lineup opens on a filled 1v1 (2026-11-09 menu), so PLAY
-            // must be live immediately whenever two characters are trained.
-            int trained = 0;
-            var grid = root.Q<VisualElement>("grid");
-            Assert.IsNotNull(grid, "No character grid.");
-            Assert.AreEqual(Agent_RosterManifest.MAX_ROSTER, grid.childCount,
-                "The roster grid must hold exactly 8 slots total (up to 4v4).");
-            bool seenEmpty = false;
-            for (int tileIndex = 0; tileIndex < grid.childCount; tileIndex++)
-            {
-                bool isEmpty = grid[tileIndex].ClassListContains("menu__tile--bye")
-                    || grid[tileIndex].ClassListContains("menu__tile--unassigned")
-                    || grid[tileIndex].ClassListContains("menu__tile--loading");
-                if (isEmpty)
-                {
-                    seenEmpty = true;
-                    continue;
-                }
-                Assert.IsFalse(seenEmpty, "An empty/unassigned slot must never appear before an occupied character tile.");
-                if (grid[tileIndex].enabledSelf) trained++;
-            }
-            if (trained >= 2)
-            {
-                Assert.IsTrue(play.enabledSelf, "PLAY is disabled on a fresh menu with " + trained + " trained characters.");
-                Assert.AreEqual(1, root.Q<VisualElement>("seats-blue").childCount, "1v1 shows one blue seat.");
-            }
-
-            // Four modes, exactly one on.
-            int on = 0;
-            foreach (string mode in new[] { "mode-1v1", "mode-4v4", "mode-cup1", "mode-cup4" })
-            {
-                var button = root.Q<Button>(mode);
-                Assert.IsNotNull(button, "No " + mode + " button.");
-                if (button.ClassListContains("is-on")) on++;
-            }
-            Assert.AreEqual(1, on, "Exactly one mode should be selected.");
+            var watch = root.Q<Button>("watch");
+            Assert.IsNotNull(play, "No PLAY 4v4 button.");
+            Assert.IsNotNull(watch, "No WATCH 4v4 button.");
+            Assert.AreEqual("PLAY 4v4", play.text);
+            Assert.AreEqual("WATCH 4v4", watch.text);
+            Assert.IsNull(root.Q<VisualElement>("grid"), "The character grid was removed with 1v1 and the cups.");
+            Assert.IsNull(root.Q<VisualElement>("modes"), "The mode bar was removed with 1v1 and the cups.");
 
             // SETTINGS lives on the chrome, not the menu (2026-11-07).
             // The way in moved to Agent_Chrome's upper-right corner on 2026-11-07

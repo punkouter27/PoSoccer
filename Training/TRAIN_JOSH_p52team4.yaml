@@ -1,0 +1,60 @@
+# p52team4 / JOSH - 10M at 4v4 against four bot v1 at full strength, continuing JOSH's own
+# p51bot (2026-12-14). Initialised from soccer_p51bot_josh only - never another profile's brain.
+#
+# WHY. The game became 4v4 only on 2026-12-14 and no brain had ever trained above 2v2.
+# Pilot of three: the only characters whose checkpoints survive.
+#
+# Launch (scripts/train-4v4.ps1 does it): POSOCCER_GAME_PITCH=1, -Squad 4. Every pitch is 4v4 on
+# the pitch the game gives a 4v4 (Agent_PitchSizing: about 18 x 36 m, goal about 3.6 m), so
+# `goal_width` is deliberately NOT set below - it would override the scaled goal.
+#
+# CHANGED AGAINST p51bot: squad 4, game pitch, and the p33team team terms (team_roles 1,
+# team_spacing 0.00005, pass_reward 0.3), which at 2v2 lifted passes and assisted goals.
+# Hyperparameters unchanged. Grade at -Squad 4 with POSOCCER_GAME_PITCH=1 against the base4v4
+# grade of the same brain before this run.
+behaviors:
+  JOSH:
+    trainer_type: ppo
+    hyperparameters:
+      batch_size: 2048
+      buffer_size: 20480
+      learning_rate: 3.0e-4
+      learning_rate_schedule: linear
+      beta: 8.0e-3
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+    network_settings:
+      normalize: true
+      hidden_units: 256
+      num_layers: 2
+    reward_signals:
+      extrinsic:
+        gamma: 0.99
+        strength: 1.0
+    max_steps: 10000000
+    time_horizon: 1024
+    summary_freq: 50000
+    keep_checkpoints: 20
+    checkpoint_interval: 1000000
+
+environment_parameters:
+  action_rate_sq: 0.0001
+  energy_penalty: 0.00005
+  torque_sq: 0.00002
+  spin_sq: 0.00002
+  foot_slide: 0.00002
+  # Team shaping (p33team values). Off unless named (Agent_EnvController.ResetPitch).
+  team_roles: 1.0
+  team_spacing: 0.00005
+  pass_reward: 0.3
+  bot_strength: 1.0
+
+env_settings:
+  num_envs: 4
+
+engine_settings:
+  time_scale: 20
+  target_frame_rate: -1
+  capture_frame_rate: 60
+  no_graphics: true

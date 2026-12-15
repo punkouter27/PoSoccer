@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Reward_MAYA
   m_EditorClassIdentifier: 
   playerName: MAYA
+  evalEpisodes4v4: 350
+  evalWinRate4v4: 0.5857
   personalityNotes: 'THE PRODIGY. Strongest progress-to-goal shaping, matched by a bigger scoring reward: every touch goes forward.'
   playerColor: {r: 1, g: 0.45, b: 0.55, a: 1}
   faceTexture: {fileID: 2800000, guid: dd5541988b4738240b70876bbaa73fe3, type: 3}
@@ -22,15 +24,15 @@ MonoBehaviour:
   kitColor: {r: 1, g: 1, b: 1, a: 0}
   kitBands: 6
   brainModel: {fileID: 5022602860645237092, guid: c5db202d0fa6e1d498fc76074bd3840a, type: 3}
-  trainingSteps: 10000065
-  trainingRunId: soccer_p51bot_maya
+  trainingSteps: 10000520
+  trainingRunId: soccer_p52team4_maya
   trainedOn: 2026-12-14
-  evalWinRate: 0.9686
-  evalEpisodes: 350
+  evalWinRate: -1
+  evalEpisodes: 0
   trainedActionGain: 1.0
   trainedInterfaceVersion: iface-2026-10-10
   trainedPhysicsVersion: phys-2026-10-10
-  trainingConfigHash: 5af74cfd77c0
+  trainingConfigHash: 83775ac1eea6
   bodyScale: 1
   bodyMass: 75
   staminaModel: 0

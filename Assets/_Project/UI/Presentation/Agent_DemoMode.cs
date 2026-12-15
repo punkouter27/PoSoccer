@@ -18,7 +18,7 @@ namespace PoSoccer
     ///
     /// Any input leaves: an in-place demo restores the HUD, chrome and camera; a demo
     /// exhibition returns to the menu. A demo match that reaches full time updates Elo like
-    /// any exhibition (Agent_TournamentMatch, 2026-11-22); one left early records nothing.
+    /// any exhibition (Agent_MatchResult, 2026-11-22); one left early records nothing.
     ///
     /// Installed once per process from code (DontDestroyOnLoad), never in a scene, and not at
     /// all in batch mode, on a Null graphics device (training, eval, the headless test runners)
@@ -177,13 +177,24 @@ namespace PoSoccer
         {
             var pool = Pool;
             if (pool == null || pool.Length < 2) return false;
-            int blue = Random.Range(0, pool.Length);
-            int red = (blue + Random.Range(1, pool.Length)) % pool.Length;
+            // 4v4 (2026-12-14: the game is 4v4 only); smaller a side when the pool is
+            // short, since a character never plays itself.
+            int squad = Mathf.Min(Agent_MainMenu.TEAM_SIZE, pool.Length / 2);
+            var shuffled = (Reward_Settings[])pool.Clone();
+            for (int index = shuffled.Length - 1; index > 0; index--)
+            {
+                int swap = Random.Range(0, index + 1);
+                (shuffled[index], shuffled[swap]) = (shuffled[swap], shuffled[index]);
+            }
+            var blueSquad = new Reward_Settings[squad];
+            var redSquad = new Reward_Settings[squad];
+            System.Array.Copy(shuffled, 0, blueSquad, 0, squad);
+            System.Array.Copy(shuffled, squad, redSquad, 0, squad);
             Agent_TimeFreeze.ReleaseAll();
             Agent_MatchSetup.Clear();
             Agent_MatchSetup.Applied = true;
-            Agent_MatchSetup.BlueSquad = new[] { pool[blue] };
-            Agent_MatchSetup.RedSquad = new[] { pool[red] };
+            Agent_MatchSetup.BlueSquad = blueSquad;
+            Agent_MatchSetup.RedSquad = redSquad;
             DemoMatch = true;
             Active = true;
             _hud = null;

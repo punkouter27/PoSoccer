@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Reward_BRENDAN
   m_EditorClassIdentifier: 
   playerName: BRENDAN
+  evalEpisodes4v4: 350
+  evalWinRate4v4: 0.4343
   personalityNotes: 'THE VETERAN. Paid to hold the screening position, stays central, and a draw barely stings: never rushed.'
   playerColor: {r: 0.55, g: 0.55, b: 0.6, a: 1}
   faceTexture: {fileID: 2800000, guid: 396bb54a861244d48b92a06d011e26ae, type: 3}

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Reward_DUPEE
   m_EditorClassIdentifier: 
   playerName: DUPEE
+  evalEpisodes4v4: 350
+  evalWinRate4v4: 0.4857
   personalityNotes: 'THE BULLDOZER. Four times the touch reward and half the wall and corner caution: goes through, not round.'
   playerColor: {r: 0.75, g: 0.3, b: 0.2, a: 1}
   faceTexture: {fileID: 2800000, guid: 9f628efe3472b7841beaefd2e46a0211, type: 3}

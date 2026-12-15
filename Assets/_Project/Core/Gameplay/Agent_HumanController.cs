@@ -76,7 +76,7 @@ namespace PoSoccer
             s_humanProfile = ScriptableObject.CreateInstance<Reward_Settings>();
             s_humanProfile.name = "Reward_HUMAN";
             s_humanProfile.playerName = HUMAN_PLAYER_NAME;
-            s_humanProfile.playerColor = new Color(0.20f, 0.56f, 0.98f, 1f);
+            s_humanProfile.playerColor = Agent_Palette.HumanBlue;
             s_humanProfile.faceTexture = null;
             s_humanProfile.bodyScale = 1f;
             s_humanProfile.bodyMass = 75f;
@@ -98,14 +98,31 @@ namespace PoSoccer
             var existing = agent.GetComponent<Agent_HumanController>();
             if (!human)
             {
-                if (existing != null) existing.enabled = false;
+                if (existing != null)
+                {
+                    existing.enabled = false;
+                    Repaint(agent, false);
+                }
                 return null;
             }
 
             if (existing == null) existing = agent.gameObject.AddComponent<Agent_HumanController>();
             existing.enabled = true;
             existing.Bind(agent);
+            Repaint(agent, true);
             return existing;
+        }
+
+        /// <summary>
+        /// Plain kits (Agent_MatchSetup.PlainKits): the human's body is bright blue and
+        /// an AI's is its team colour. Repainted here because F1 (Agent_SpectatorInput)
+        /// hands a Blue player to or from the human in the middle of a match.
+        /// </summary>
+        static void Repaint(Agent_Soccer agent, bool human)
+        {
+            if (!Agent_MatchSetup.PlainKits) return;
+            if (!agent.TryGetComponent(out SpriteRenderer body)) return;
+            body.color = human ? Agent_Palette.HumanBlue : Agent_Palette.Body(agent.team);
         }
 
         void Awake()

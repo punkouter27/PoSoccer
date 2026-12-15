@@ -70,7 +70,7 @@ namespace PoSoccer.Tests
             // 2026-11-07: samples the one win-probability strip and writes an end card.
             "Agent_Momentum",
             // 2026-11-08: one voice pool for the match; one tournament result per match.
-            "Agent_Voices", "Agent_TournamentMatch", "Agent_MatchIntro",
+            "Agent_Voices", "Agent_MatchResult", "Agent_MatchIntro",
             // 2026-11-15: weather mutator and sideline actors.
             "Agent_Weather", "Agent_Sidelines",
             // 2026-12-07: Global match-scoped plugins, unified procedural DSP mixer, bio-acoustic voices & memory.

@@ -149,14 +149,14 @@ namespace PoSoccer.Tests
             Agent_Overlays.AllOff();
             Agent_Weather.CurrentCondition = Agent_Weather.Condition.Dry;
 
-            // 1. Consolidated 8-Trained-Character Menu
+            // 1. Menu: PLAY 4v4 / WATCH 4v4
             SceneManager.LoadScene("SCN_Menu");
             yield return Frames(12);
             yield return Realtime(0.8f);
             yield return CapturePng("01_menu.png", "01_menu");
 
-            // 2. 1v1 AI Match — Opening Curtain Wipe + Streamlined View + 1v1 GIF burst
-            Click(FindButton("PLAY"), "1v1 PLAY");
+            // 2. 4v4 AI Match (WATCH) — Opening Curtain Wipe + Streamlined View + GIF burst
+            Click(FindButton("WATCH 4v4"), "WATCH 4v4");
             yield return Frames(3);
             yield return CapturePng("02a_opening_wipe.png", "02a_opening_wipe");
             yield return Frames(5);
@@ -277,17 +277,14 @@ namespace PoSoccer.Tests
             yield return Frames(5);
             yield return CapturePng("07_end_panel_stats.png", "07_end_panel_stats");
 
-            // 7. Return to Menu -> 4v4 + 1P Human Control Mode + 4v4 GIF burst
+            // 7. Return to Menu -> PLAY 4v4 (human control) + 4v4 GIF burst
             var lineupBtn = endPanel.Q<Button>("end-lineup") ?? FindButton(Agent_HUD.LINEUP_TEXT, endPanel);
-            Click(lineupBtn, "EndPanel CHANGE LINEUP");
+            Click(lineupBtn, "EndPanel MENU");
             yield return Frames(10);
             yield return Realtime(0.5f);
             Assert.AreEqual("SCN_Menu", SceneManager.GetActiveScene().name);
 
-            Click(FindButton("4v4"), "Mode 4v4");
-            Click(FindButton("1P: OFF"), "Enable 1P");
-            yield return Frames(4);
-            Click(FindButton("PLAY"), "Play 4v4 1P");
+            Click(FindButton("PLAY 4v4"), "Play 4v4 1P");
             yield return Frames(8);
 
             hud = Object.FindAnyObjectByType<Agent_HUD>();

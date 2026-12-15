@@ -273,6 +273,16 @@ if (-not $Baseline -and -not $Squad -and $BotVersion -eq 1) {
     Write-Host ("  stamped Reward_{0}.asset: {1:P1} over {2} episodes" -f $Profile, $winRate, $r.episodes)
 }
 
+# The 4v4 grade on the game pitch (2026-12-14) is the number the game ranks its match pool
+# by, so it has its own pair of fields and never touches the 1v1 benchmark above.
+if (-not $Baseline -and ($Squad -replace '\s', '') -eq '4' -and $env:POSOCCER_GAME_PITCH -eq '1' -and $BotVersion -eq 1) {
+    . "$PSScriptRoot\lib-profile.ps1"
+    $profileAsset = Join-Path $root "Assets\_Project\RL_Models\$($folders[$Profile])\Reward_$Profile.asset"
+    Set-ProfileField $profileAsset 'evalWinRate4v4' ("{0:0.####}" -f $winRate)
+    Set-ProfileField $profileAsset 'evalEpisodes4v4' "$($r.episodes)"
+    Write-Host ("  stamped Reward_{0}.asset 4v4: {1:P1} over {2} episodes" -f $Profile, $winRate, $r.episodes)
+}
+
 if ($Baseline) {
     Write-Host "Baseline run (no bar applied) - expect roughly 50/50 between mirrored heuristic bots."
     exit 0

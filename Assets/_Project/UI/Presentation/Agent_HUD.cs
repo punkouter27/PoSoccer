@@ -269,8 +269,8 @@ namespace PoSoccer
 
         const int END_TAB_COUNT = 3;
 
-        /// <summary>The result screen's second button: back to the lineup screen.</summary>
-        public const string LINEUP_TEXT = "CHANGE LINEUP";
+        /// <summary>The result screen's second button: back to the menu (PLAY 4v4 / WATCH 4v4).</summary>
+        public const string LINEUP_TEXT = "MENU";
         static readonly string[] EndTabNames = { "SUMMARY", "STATS", "PLAYERS" };
 
         /// <summary>
@@ -1304,11 +1304,9 @@ namespace PoSoccer
                 () => { Agent_TimeFreeze.ReleaseAll(); SceneManager.LoadScene(SceneManager.GetActiveScene().name); });
             rematch.AddToClassList("btn--dock");
             actions.Add(rematch);
-            // CHANGE LINEUP, not MENU (2026-11-07). It goes to the same place - the
-            // menu IS the lineup screen, and it reopens on the lineup just played
-            // (Agent_MainMenu.RestoreLineup) - but the label now says what the
-            // player is going there to do. The full flow is
-            // menu -> match -> result -> REMATCH (same lineup) or CHANGE LINEUP.
+            // MENU again since 2026-12-14: the menu no longer picks a lineup (it is
+            // PLAY 4v4 / WATCH 4v4, each with a fresh random lineup). The full flow is
+            // menu -> match -> result -> REMATCH (same lineup) or MENU.
             var menu = EndButton(LINEUP_TEXT, false,
                 () => { Agent_TimeFreeze.ReleaseAll(); SceneManager.LoadScene(menuScene); });
             menu.name = "end-lineup";

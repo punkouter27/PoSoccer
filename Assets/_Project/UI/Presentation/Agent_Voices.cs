@@ -30,7 +30,7 @@ namespace PoSoccer
     ///             goal, 4 when it won the match.
     ///   full time the winning side CELEBRATEs: 4 for a match won on the clock,
     ///             5 for the whole team when it won the cup
-    ///             (<see cref="CelebrateResult"/>, from Agent_TournamentMatch).
+    ///             (<see cref="CelebrateResult"/>, from Agent_MatchResult).
     ///   contact   a player hit hard enough says HURT, level from the impulse.
     ///   stalemate one player is mildly ANGRY.
     /// Each player has a cooldown so a scramble is not a choir.

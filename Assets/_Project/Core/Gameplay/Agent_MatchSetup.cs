@@ -19,6 +19,16 @@ namespace PoSoccer
         public static bool Applied;
 
         /// <summary>
+        /// Plain kits (2026-12-14, owner request): every player in a match is a plain
+        /// red or blue box - no face photo, no personality colour, no name tag - and
+        /// the human is bright blue (<see cref="Agent_Palette.HumanBlue"/>). Applied by
+        /// Agent_MatchLoader on a runtime copy of each profile, so the profile assets
+        /// and the brains are untouched. Not reset by <see cref="Clear"/>: it is a
+        /// property of the game, not of one launch.
+        /// </summary>
+        public static bool PlainKits = true;
+
+        /// <summary>
         /// True when 1-Player human mode is enabled: Blue Slot 0 is replaced by the
         /// player-controlled generic Blue box (<see cref="Agent_HumanController"/>).
         /// </summary>

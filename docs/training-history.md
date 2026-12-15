@@ -588,3 +588,38 @@ the same start. What is not shown: whether p35league's league steps would have d
 bot-only, and whether the gain is steps alone or the switch to 1v1 without the team terms.
 "Train it longer" was recorded as disproven (p4 vs p5); on the 173-input contract with this
 recipe it was not, and the old finding should not be read as a general rule.
+
+## p52team4 (2026-12-14) - first 4v4 run on the game's own pitch. ALL THREE IMPROVED.
+
+The game became 4v4 only on 2026-12-14 (1v1 and the cups were deleted), so the grade that
+matters is now **4 copies of a brain vs 4 bot v1 on the game pitch**: `evaluate.ps1 -Squad 4`
+with `POSOCCER_GAME_PITCH=1`, which sizes the training pitch like the match pitch
+(`Agent_PitchSizing`: about 18×36 m with a 3.6 m goal at 4v4, against the authored 36×54 m and 6 m).
+350 episodes each, so the standard deviation is about 2.6 points. The result is stored as
+`evalWinRate4v4` / `evalEpisodes4v4` on the profile; the menu ranks by it.
+
+**Bug found first.** `Agent_EnvController.Awake` activated the squad clones *before* the
+profile override, so in every 4v4 session three of the four players were STANDARD. Trainers
+died at step 0 ("behavior name STANDARD has not been specified") and the first baseline
+grades were really "1 brain + 3 STANDARD" (kept, labelled invalid, in
+`docs/20261214/train-4v4.invalid-1-plus-3-standard.log`). Fixed by overriding first.
+
+Baseline (wins / losses / draws %, 4v4 game pitch, n=350): bot vs bot 29.1/36.3/34.6,
+NICK 46.0/31.4/22.6, DUPEE 48.6/30.0/21.4, KIM 47.4/29.4/23.1, BRENDAN 43.4/32.6/24.0,
+MAYA 53.1/29.7/17.1, MATT 48.3/26.6/25.1, JH 46.6/33.4/20.0, JOSH 41.1/36.9/22.0,
+MANZI 40.9/34.6/24.6. Every 1v1 brain beats the bot at 4v4, but none by much.
+
+Run: MAYA, JOSH, MANZI, 10M steps each from their p51bot checkpoints, `-Squad 4` with the
+game pitch, `team_roles 1.0`, `team_spacing 0.00005`, `pass_reward 0.3`, bot strength 1.0.
+About 67 minutes in parallel.
+
+| Brain | Before | After (p52team4) | Change |
+|---|---|---|---|
+| MAYA  | 53.1 / 29.7 / 17.1 | 58.6 / 24.6 / 16.9 | +5.5 wins |
+| JOSH  | 41.1 / 36.9 / 22.0 | 50.0 / 24.9 / 25.1 | +8.9 wins |
+| MANZI | 40.9 / 34.6 / 24.6 | 44.0 / 28.0 / 28.0 | +3.1 wins |
+
+Pooled: wins 45.0 → 50.9, losses 33.7 → 25.8 (about 2.7 SD on the pooled 1,050 episodes).
+**Draws did not fall**: the gain came from losing less, not from finishing more. All three
+were deployed. Only JOSH, MAYA and MANZI have resumable checkpoints; every other character
+needs a fresh 1v1 run (p50 + p51bot) before it can do 4v4 training.

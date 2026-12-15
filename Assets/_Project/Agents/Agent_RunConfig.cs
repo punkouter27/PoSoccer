@@ -42,6 +42,12 @@ namespace PoSoccer
         public const string OPPONENT = "POSOCCER_OPPONENT";
         /// <summary>Players per side, cycled over the pitch grid ("2", "1,2").</summary>
         public const string SQUAD = "POSOCCER_SQUAD";
+        /// <summary>
+        /// "1" = each squad pitch takes the size the game gives that squad
+        /// (Agent_PitchSizing, as Agent_MatchLoader does), goal included. Unset = the
+        /// authored 36 x 54 m pitch every brain before 2026-12-14 trained on.
+        /// </summary>
+        public const string GAME_PITCH = "POSOCCER_GAME_PITCH";
         /// <summary>Roster profile (by playerName) to train instead of the scene's.</summary>
         public const string PROFILE = "POSOCCER_PROFILE";
         /// <summary>Initial scripted-bot difficulty in [0, 1].</summary>

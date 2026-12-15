@@ -1,0 +1,65 @@
+2026-12-14 21:32:41  4v4 start: baseline NICK,DUPEE,KIM,BRENDAN,MAYA,MATT,JH,JOSH,MANZI; pilot MAYA,JOSH,MANZI from own p51bot
+2026-12-14 21:32:41  build player
+2026-12-14 21:33:00     player already up to date (nothing to rebuild)
+2026-12-14 21:33:00  A. baseline grades at 4v4 over 350 episodes
+2026-12-14 21:34:08     eval timeout: 90 min for 350 episodes
+2026-12-14 21:34:08     Eval 'baseline_squad4': 350 episodes | blue 102 / red 127 / stale 121 | win-rate 29.1% | mean steps 5,421
+2026-12-14 21:34:08     Baseline run (no bar applied) - expect roughly 50/50 between mirrored heuristic bots.
+2026-12-14 21:34:08     base4v4_bot: 29.1% wins, 36.3% losses, 34.6% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:36:42     eval timeout: 90 min for 350 episodes
+2026-12-14 21:36:42     Eval 'base4v4_nick_squad4': 350 episodes | blue 161 / red 110 / stale 79 | win-rate 46.0% | mean steps 5,035
+2026-12-14 21:36:42     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:36:42     base4v4_nick: 46.0% wins, 31.4% losses, 22.6% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:39:05     eval timeout: 90 min for 350 episodes
+2026-12-14 21:39:05     Eval 'base4v4_dupee_squad4': 350 episodes | blue 170 / red 105 / stale 75 | win-rate 48.6% | mean steps 4,851
+2026-12-14 21:39:05     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:39:05     base4v4_dupee: 48.6% wins, 30.0% losses, 21.4% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:41:24     eval timeout: 90 min for 350 episodes
+2026-12-14 21:41:24     Eval 'base4v4_kim_squad4': 350 episodes | blue 166 / red 103 / stale 81 | win-rate 47.4% | mean steps 4,828
+2026-12-14 21:41:24     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:41:24     base4v4_kim: 47.4% wins, 29.4% losses, 23.1% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:43:38     eval timeout: 90 min for 350 episodes
+2026-12-14 21:43:38     Eval 'base4v4_brendan_squad4': 350 episodes | blue 152 / red 114 / stale 84 | win-rate 43.4% | mean steps 5,025
+2026-12-14 21:43:38     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:43:38     base4v4_brendan: 43.4% wins, 32.6% losses, 24.0% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:45:46     eval timeout: 90 min for 350 episodes
+2026-12-14 21:45:46     Eval 'base4v4_maya_squad4': 350 episodes | blue 186 / red 104 / stale 60 | win-rate 53.1% | mean steps 4,582
+2026-12-14 21:45:46     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:45:46     base4v4_maya: 53.1% wins, 29.7% losses, 17.1% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:48:25     eval timeout: 90 min for 350 episodes
+2026-12-14 21:48:25     Eval 'base4v4_matt_squad4': 350 episodes | blue 169 / red 93 / stale 88 | win-rate 48.3% | mean steps 5,140
+2026-12-14 21:48:25     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:48:25     base4v4_matt: 48.3% wins, 26.6% losses, 25.1% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:50:38     eval timeout: 90 min for 350 episodes
+2026-12-14 21:50:38     Eval 'base4v4_jh_squad4': 350 episodes | blue 163 / red 117 / stale 70 | win-rate 46.6% | mean steps 4,664
+2026-12-14 21:50:38     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:50:38     base4v4_jh: 46.6% wins, 33.4% losses, 20.0% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:52:57     eval timeout: 90 min for 350 episodes
+2026-12-14 21:52:57     Eval 'base4v4_josh_squad4': 350 episodes | blue 144 / red 129 / stale 77 | win-rate 41.1% | mean steps 4,946
+2026-12-14 21:52:57     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:52:57     base4v4_josh: 41.1% wins, 36.9% losses, 22.0% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:55:21     eval timeout: 90 min for 350 episodes
+2026-12-14 21:55:21     Eval 'base4v4_manzi_squad4': 350 episodes | blue 143 / red 121 / stale 86 | win-rate 40.9% | mean steps 5,338
+2026-12-14 21:55:21     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 21:55:21     base4v4_manzi: 40.9% wins, 34.6% losses, 24.6% stale over 350 episodes (4v4, game pitch)
+2026-12-14 21:55:21  B. pilot: MAYA,JOSH,MANZI 10M each at 4v4 (tag p52team4)
+2026-12-14 22:25:49     [p52team4] [INFO] JOSH. Step: 4450000. Time Elapsed: 1818.909 s. Mean Reward: -0.204. Std of Reward: 2.289. Training.
+2026-12-14 22:25:49     [p52team4] [INFO] MANZI. Step: 4450000. Time Elapsed: 1817.183 s. Mean Reward: 0.258. Std of Reward: 1.965. Training.
+2026-12-14 22:25:49     [p52team4] [INFO] MAYA. Step: 4450000. Time Elapsed: 1815.356 s. Mean Reward: 0.152. Std of Reward: 2.428. Training.
+2026-12-14 22:55:55     [p52team4] [INFO] JOSH. Step: 8900000. Time Elapsed: 3627.876 s. Mean Reward: 0.791. Std of Reward: 2.785. Training.
+2026-12-14 22:55:55     [p52team4] [INFO] MANZI. Step: 8900000. Time Elapsed: 3623.724 s. Mean Reward: 0.748. Std of Reward: 2.829. Training.
+2026-12-14 22:55:55     [p52team4] [INFO] MAYA. Step: 8900000. Time Elapsed: 3625.477 s. Mean Reward: 0.614. Std of Reward: 2.414. Training.
+2026-12-14 23:03:57  C. rebuild player and grade the pilot at 4v4 over 350 episodes
+2026-12-14 23:06:20     eval timeout: 90 min for 350 episodes
+2026-12-14 23:06:20     Eval 'soccer_p52team4_maya_squad4': 350 episodes | blue 205 / red 86 / stale 59 | win-rate 58.6% | mean steps 4,253
+2026-12-14 23:06:20     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 23:06:20     soccer_p52team4_maya: 58.6% wins, 24.6% losses, 16.9% stale over 350 episodes (4v4, game pitch)
+2026-12-14 23:08:29     eval timeout: 90 min for 350 episodes
+2026-12-14 23:08:29     Eval 'soccer_p52team4_josh_squad4': 350 episodes | blue 175 / red 87 / stale 88 | win-rate 50.0% | mean steps 4,986
+2026-12-14 23:08:29     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 23:08:29     soccer_p52team4_josh: 50.0% wins, 24.9% losses, 25.1% stale over 350 episodes (4v4, game pitch)
+2026-12-14 23:10:52     eval timeout: 90 min for 350 episodes
+2026-12-14 23:10:52     Eval 'soccer_p52team4_manzi_squad4': 350 episodes | blue 154 / red 98 / stale 98 | win-rate 44.0% | mean steps 5,346
+2026-12-14 23:10:52     FAIL: below acceptance bar (>=80% wins, <=10% stalemates).
+2026-12-14 23:10:52     soccer_p52team4_manzi: 44.0% wins, 28.0% losses, 28.0% stale over 350 episodes (4v4, game pitch)
+2026-12-14 23:10:52  4v4 done

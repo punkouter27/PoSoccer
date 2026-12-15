@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Reward_KIM
   m_EditorClassIdentifier: 
   playerName: KIM
+  evalEpisodes4v4: 350
+  evalWinRate4v4: 0.4743
   personalityNotes: 'THE WALL. Deepest conceding fear on the roster; screening the lane between ball and own goal pays continuously (defensivePositionScale, her signature trait). Patient - a draw barely stings, does not swarm, comfortable near the goal line (low wall penalty), disciplined smooth movement. Same total incentive budget as everyone (2.2 / 0.0016) - spent on defense. Weakness by design: scores rarely.'
   playerColor: {r: 0.16, g: 0.75, b: 0.85, a: 1}
   faceTexture: {fileID: 2800000, guid: edfb589d86390f547b73db0f38b5f824, type: 3}
