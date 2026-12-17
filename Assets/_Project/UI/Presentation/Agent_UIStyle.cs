@@ -417,8 +417,6 @@ namespace PoSoccer
                 () => Agent_Audio.SfxVolume, v => Agent_Audio.SfxVolume = v));
             panel.Add(VolumeRow("CROWD",
                 () => Agent_Audio.CrowdVolume, v => Agent_Audio.CrowdVolume = v));
-            panel.Add(VolumeRow("MUSIC",
-                () => Agent_Audio.MusicVolume, v => Agent_Audio.MusicVolume = v));
 
             return panel;
         }

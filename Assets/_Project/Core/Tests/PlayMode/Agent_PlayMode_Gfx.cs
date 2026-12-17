@@ -290,31 +290,19 @@ namespace PoSoccer.Tests
         }
 
         /// <summary>
-        /// The three music stems load and start together.
-        ///
-        /// SAMPLE-LENGTH EQUALITY IS THE POINT. They are crossfaded live against
-        /// each other, so a stem even a few milliseconds longer drifts out of
-        /// phase with the others over a match and the harmony smears. That is
-        /// exactly the property a hand-edited replacement would break, and it is
-        /// invisible until you have listened for several minutes.
+        /// Background music is disabled across all Po apps; verify stems are not loaded
+        /// and MusicVolume stays pinned at 0.
         /// </summary>
-        public IEnumerator MusicStems_AreLoadedAndAligned()
+        public IEnumerator MusicStems_AreDisabled()
         {
             yield return LoadExhibition();
 
             var audio = Object.FindAnyObjectByType<Agent_Audio>();
             Assert.IsNotNull(audio);
-            Assert.IsNotNull(audio.musicBed, "music_bed did not load from Resources/Audio.");
-            Assert.IsNotNull(audio.musicTension, "music_tension did not load.");
-            Assert.IsNotNull(audio.musicDrive, "music_drive did not load.");
-
-            Assert.AreEqual(audio.musicBed.samples, audio.musicTension.samples,
-                "The tension stem is a different length from the bed, so the two drift " +
-                "apart as the match runs. Regenerate both with Editor_MakeAudioStems.");
-            Assert.AreEqual(audio.musicBed.samples, audio.musicDrive.samples,
-                "The drive stem is a different length from the bed.");
-            Assert.AreEqual(audio.musicBed.frequency, audio.musicDrive.frequency,
-                "The stems were rendered at different sample rates.");
+            Assert.AreEqual(0f, Agent_Audio.MusicVolume, "MusicVolume should stay muted at 0.");
+            Assert.IsNull(audio.musicBed, "music_bed should not load when background music is disabled.");
+            Assert.IsNull(audio.musicTension, "music_tension should not load when background music is disabled.");
+            Assert.IsNull(audio.musicDrive, "music_drive should not load when background music is disabled.");
         }
 
         [UnityTest]
@@ -334,7 +322,7 @@ namespace PoSoccer.Tests
             yield return TearDown();
             yield return PaletteSwitch_ReachesTheRunningPanel();
             yield return TearDown();
-            yield return MusicStems_AreLoadedAndAligned();
+            yield return MusicStems_AreDisabled();
         }
     }
 }

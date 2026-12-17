@@ -106,11 +106,11 @@ namespace PoSoccer
             set => PlayerPrefs.SetFloat("posoccer_vol_crowd", Mathf.Clamp01(value));
         }
 
-        /// <summary>The three music stems. See <see cref="MasterVolume"/>.</summary>
+        /// <summary>The three music stems (permanently 0 — background music removed across all Po apps).</summary>
         public static float MusicVolume
         {
-            get => PlayerPrefs.GetFloat("posoccer_vol_music", 1f);
-            set => PlayerPrefs.SetFloat("posoccer_vol_music", Mathf.Clamp01(value));
+            get => 0f;
+            set { }
         }
 
         [Header("Clips (placeholders generated; swap with Store packs freely)")]
@@ -273,7 +273,7 @@ namespace PoSoccer
         // these run a handful of times per frame, not per sample.
         float SfxBus => _sfxVolume * _masterVolume * SfxVolume * MasterVolume;
         float CrowdBus => _crowdVolume * _masterVolume * CrowdVolume * MasterVolume;
-        float MusicBus => _musicVolume * _masterVolume * MusicVolume * MasterVolume;
+        float MusicBus => 0f;
 
         Agent_EnvController _env;
         AudioSource _crowd, _music, _swell;
@@ -462,26 +462,7 @@ namespace PoSoccer
             if (Agent_Presentation.IsMatchScene(hud)) BuildSkid();
 
             if (crowdLoop != null) { _crowd.clip = crowdLoop; _crowd.volume = 0f; _crowd.Play(); }
-            // The bed wins over the legacy single loop when it exists, so a
-            // project that has run Editor_MakeAudioStems gets the adaptive score
-            // and one that has not keeps the old one. Both play through the same
-            // source, so ducking, the frozen-clock low-pass and the mute all
-            // apply either way.
-            AudioClip bedClip = musicBed != null ? musicBed : music;
-            if (bedClip != null) { _music.clip = bedClip; _music.volume = 0f; _music.Play(); }
-
-            // AudioSettings.dspTime scheduling would be the textbook way to start
-            // three stems in lockstep. It is not needed here and would be worse:
-            // Play() on the same frame starts all three on the same DSP buffer,
-            // and a scheduled start that misses its deadline (a domain reload, a
-            // first-frame hitch) silently drops the layer instead of starting it
-            // late. Identical length plus identical tempo keeps them aligned for
-            // as long as they run.
-            if (musicTension != null && _tension != null)
-            { _tension.clip = musicTension; _tension.volume = 0f; _tension.Play(); }
-            if (musicDrive != null && _drive != null)
-            { _drive.clip = musicDrive; _drive.volume = 0f; _drive.Play(); }
-
+            // Background music removed across all Po apps; do not start music stems.
             _winProbability = GetComponent<Agent_WinProbability>();
             if (crowdSwell != null) { _swell.clip = crowdSwell; _swell.volume = 0f; _swell.Play(); }
             if (ballRoll != null && _roll != null) { _roll.clip = ballRoll; _roll.volume = 0f; _roll.Play(); }
@@ -498,10 +479,7 @@ namespace PoSoccer
         /// </summary>
         void LoadMissingClips()
         {
-            if (music == null) music = Resources.Load<AudioClip>("Audio/music");
-            if (musicBed == null) musicBed = Resources.Load<AudioClip>("Audio/music_bed");
-            if (musicTension == null) musicTension = Resources.Load<AudioClip>("Audio/music_tension");
-            if (musicDrive == null) musicDrive = Resources.Load<AudioClip>("Audio/music_drive");
+            // Background music removed across all Po apps; load SFX and crowd layers only.
             if (crowdSwell == null) crowdSwell = Resources.Load<AudioClip>("Audio/crowd_swell");
             if (crowdRoar == null) crowdRoar = Resources.Load<AudioClip>("Audio/crowd_roar");
             if (crowdBoo == null) crowdBoo = Resources.Load<AudioClip>("Audio/crowd_boo");
